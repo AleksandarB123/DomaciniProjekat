@@ -8,19 +8,32 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum CityCategory {
 
-    POPULAR(50),       // preko 60.000 domacih turista godisnje
-    MEDIUM(80),        // 20.000 - 60.000
-    UNDISCOVERED(120); // ispod 20.000 ili RZS ne prati mesto
+    POPULAR(50, 60_001, null),         // preko 60.000 domacih turista godisnje
+    MEDIUM(80, 20_000, 60_000),        // 20.000 - 60.000
+    UNDISCOVERED(120, null, 19_999);   // ispod 20.000 ili RZS ne prati mesto
 
     private final int pointsPerTour;
 
+    // Granice broja domacih turista godisnje, obe ukljucene; null znaci da granice nema.
+    // Iste granice prikazuje i stranica "Kako funkcionise" (GET /api/rules).
+    private final Integer minDomesticTourists;
+    private final Integer maxDomesticTourists;
+
     public static CityCategory fromDomesticTourists(Integer domesticTourists) {
-        if (domesticTourists == null || domesticTourists < 20_000) {
+        // Mesto koje RZS ne prati posebno racuna se kao neotkriveno
+        if (domesticTourists == null) {
             return UNDISCOVERED;
         }
-        if (domesticTourists <= 60_000) {
-            return MEDIUM;
+        for (CityCategory category : values()) {
+            if (category.contains(domesticTourists)) {
+                return category;
+            }
         }
-        return POPULAR;
+        return UNDISCOVERED;
+    }
+
+    private boolean contains(int domesticTourists) {
+        return (minDomesticTourists == null || domesticTourists >= minDomesticTourists)
+                && (maxDomesticTourists == null || domesticTourists <= maxDomesticTourists);
     }
 }

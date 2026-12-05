@@ -37,6 +37,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**", "/api/hello", "/error").permitAll()
                         // Gradovi za mapu na pocetnoj su javni (samo citanje)
                         .requestMatchers(HttpMethod.GET, "/api/cities/**").permitAll()
+                        // Pravila igre za stranicu "Kako funkcionise" su javna
+                        .requestMatchers(HttpMethod.GET, "/api/rules").permitAll()
                         .anyRequest().authenticated()
                 )
                 // Zahtevi sa "Authorization: Bearer <token>" se proveravaju JwtDecoder-om iz JwtConfig

@@ -23,7 +23,12 @@ function placesWordSr(n) {
     return n % 10 === 1 && n % 100 !== 11 ? "mesto" : "mesta";
 }
 
+// Broj sa jednom decimalom, srpski zarez: 1.5 -> "1,5"
+function formatDecimalSr(value) {
+    return value.toLocaleString("sr-Latn-RS", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
 // Mnozilac nivoa: 1.2 -> "×1,2"
 function formatMultiplierSr(value) {
-    return "×" + value.toLocaleString("sr-Latn-RS", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    return "×" + formatDecimalSr(value);
 }

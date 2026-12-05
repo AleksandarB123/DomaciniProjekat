@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Domaćin · Kako funkcioniše</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="cilim cilim-wide" aria-hidden="true"></div>
+
+<header class="site-header">
+    <a href="index.html" class="logo">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20l6-11 4 6 3-4 5 9z"></path>
+            <circle cx="17" cy="5" r="2"></circle>
+        </svg>
+        Domaćin
+    </a>
+
+    <div class="header-right">
+        <nav class="main-nav">
+            <a href="index.html">Početna</a>
+            <a href="index.html#mapa">Mapa</a>
+            <a href="how-it-works.html" aria-current="page">Kako funkcioniše</a>
+        </nav>
+
+        <!-- Stranica je javna: gost vidi "Prijavi se", prijavljeni bodove i avatar (js/how-it-works.js) -->
+        <div class="header-actions" id="guest-actions" hidden>
+            <a href="login.html" class="pill-link">Prijavi se</a>
+        </div>
+
+        <div class="header-actions" id="user-actions" hidden>
+            <span class="points-pill">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.2">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"></path>
+                </svg>
+                <span id="points-text"></span>
+            </span>
+
+            <div class="avatar-menu">
+                <button type="button" class="avatar" id="avatar-btn"
+                        aria-haspopup="true" aria-expanded="false" aria-controls="user-menu"></button>
+                <div class="user-menu" id="user-menu" hidden>
+                    <div class="user-menu-name" id="menu-name"></div>
+                    <div class="user-menu-email" id="menu-email"></div>
+                    <a href="profile.html" class="user-menu-link">Profil</a>
+                    <a href="requests.html" class="user-menu-link">Zahtevi za ture</a>
+                    <button type="button" class="user-menu-logout" id="logout-btn">Odjavi se</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Pravila (kategorije mesta i nivoi) stizu sa backenda: GET /api/rules, primeri gradova iz GET /api/cities -->
+<main class="rules-page" id="bodovi">
+    <div class="rules-head">
+        <svg class="ornament" aria-hidden="true" width="58" height="12" viewBox="0 0 58 12">
+            <path d="M0 6 L6 0 L12 6 L6 12 Z" fill="#b3372c"></path>
+            <path d="M15 6 L21 0 L27 6 L21 12 Z" fill="#1d1d1b"></path>
+            <path d="M18 6 L21 3 L24 6 L21 9 Z" fill="#e8c35a"></path>
+            <path d="M30 6 L36 0 L42 6 L36 12 Z" fill="#b3372c"></path>
+            <path d="M46 6 L52 0 L58 6 L52 12 Z" fill="#e8c35a"></path>
+        </svg>
+        <h1 class="section-title">Kako se dodeljuju bodovi</h1>
+        <p class="section-lead">
+            Što manje turista neko mesto ima, to više vredi ugostiti nekoga tamo. Mesta delimo po broju
+            domaćih turista koje beleži Republički zavod za statistiku.
+        </p>
+    </div>
+
+    <p class="map-status" id="rules-status" role="status">Učitavam pravila...</p>
+
+    <div id="rules-content" hidden>
+        <!-- Formula i tri kategorije mesta -->
+        <div class="rules-top">
+            <article class="formula-card">
+                <p class="formula-label">Formula</p>
+                <p class="formula-title">Bodovi domaćina = bodovi mesta × množilac nivoa</p>
+                <p class="formula-example" id="formula-example"></p>
+                <p class="formula-note">Bodovi stižu tek kad gost potvrdi da je tura bila dobra.</p>
+            </article>
+
+            <ul class="category-rules" id="category-rules" aria-label="Kategorije mesta"></ul>
+        </div>
+
+        <!-- Napredak korisnika (ili poziv gostu) i tabela nivoa -->
+        <div class="rules-bottom">
+            <section class="progress-card" aria-labelledby="progress-title">
+                <p class="progress-card-label" id="progress-label"></p>
+                <h2 class="progress-card-title" id="progress-title"></h2>
+                <p class="progress-card-text" id="progress-text"></p>
+
+                <!-- Traka je samo ukras, isti podatak pise u tekstu ispod nje -->
+                <div class="rules-progress" id="progress-wrap" aria-hidden="true" hidden>
+                    <div class="rules-progress-bar" id="progress-bar"></div>
+                </div>
+                <p class="rules-progress-text" id="progress-caption" hidden></p>
+
+                <div class="progress-card-actions" id="progress-actions"></div>
+            </section>
+
+            <section class="levels-card" aria-labelledby="levels-title">
+                <div class="cilim cilim-card" aria-hidden="true"></div>
+                <div class="levels-card-body">
+                    <h2 class="levels-card-title" id="levels-title">Nivoi igrača</h2>
+                    <table class="levels-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Nivo</th>
+                            <th scope="col">Uslov</th>
+                            <th scope="col">Množilac</th>
+                        </tr>
+                        </thead>
+                        <tbody id="levels-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<div class="cilim cilim-wide cilim-bottom" aria-hidden="true"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/format.js"></script>
+<script src="js/user-menu.js"></script>
+<script src="js/how-it-works.js"></script>
+</body>
+</html>
