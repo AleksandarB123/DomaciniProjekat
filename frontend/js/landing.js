@@ -43,6 +43,13 @@ const TEXTS = {
         noReviewsTitle: "Još nema utisaka",
         noReviewsText: "Kad gosti obiđu ovaj grad sa domaćinom, ovde će se pojaviti njihove ocene i utisci.",
         becomeHost: (city) => "Postani domaćin u gradu " + city,
+        // Pretraga mesta
+        searchLabel: "Pretraži mesta",
+        searchPlaceholder: "Grad ili specijalitet, npr. Pirot ili kačkavalj",
+        filterLabel: "Prikaži mesta po kategoriji",
+        filterAll: "Sva mesta",
+        searchCount: (n) => "Pronađeno: " + n + " " + placesWordSr(n),
+        searchEmpty: "Nijedno mesto ne odgovara pretrazi. Probaj drugi naziv ili izaberi „Sva mesta“.",
         // Domacini kojima mozes verovati
         trustTitle: "Domaćini kojima možeš verovati",
         trust1: "Proverena lična karta svakog domaćina",
@@ -99,6 +106,13 @@ const TEXTS = {
         noReviewsTitle: "No impressions yet",
         noReviewsText: "When guests explore this town with a host, their ratings and impressions will appear here.",
         becomeHost: (city) => "Become a host in " + city,
+        // Place search
+        searchLabel: "Search places",
+        searchPlaceholder: "Town or specialty, e.g. Pirot",
+        filterLabel: "Show places by category",
+        filterAll: "All places",
+        searchCount: (n) => n + (n === 1 ? " place found" : " places found"),
+        searchEmpty: "No place matches your search. Try another name or choose “All places”.",
         // Hosts you can trust
         trustTitle: "Hosts you can trust",
         trust1: "Every host's ID card is verified",

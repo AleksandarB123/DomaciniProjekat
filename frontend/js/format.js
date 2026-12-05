@@ -18,6 +18,11 @@ function achievementsWordSr(n) {
     return n % 10 === 1 && n % 100 !== 11 ? "dostignuće" : "dostignuća";
 }
 
+// 1 mesto, 2 mesta, 5 mesta, 21 mesto...
+function placesWordSr(n) {
+    return n % 10 === 1 && n % 100 !== 11 ? "mesto" : "mesta";
+}
+
 // Mnozilac nivoa: 1.2 -> "×1,2"
 function formatMultiplierSr(value) {
     return "×" + value.toLocaleString("sr-Latn-RS", { minimumFractionDigits: 1, maximumFractionDigits: 1 });

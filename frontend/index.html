@@ -167,6 +167,43 @@
             </div>
         </div>
 
+        <!-- Pretraga mesta: filtrira gradove sa mape, klik na rezultat ga bira na mapi (js/map.js) -->
+        <div class="place-search" id="place-search" hidden>
+            <div class="place-search-controls">
+                <div class="place-search-field">
+                    <label for="place-search-input" data-i18n="searchLabel">Pretraži mesta</label>
+                    <div class="place-search-box">
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="M20 20l-4-4"></path>
+                        </svg>
+                        <input type="search" id="place-search-input" autocomplete="off" spellcheck="false"
+                               aria-controls="place-results" aria-describedby="place-search-count">
+                    </div>
+                </div>
+
+                <div class="place-filters" id="place-filters" role="group">
+                    <button type="button" class="place-filter" data-category="" aria-pressed="true">
+                        <span data-i18n="filterAll">Sva mesta</span>
+                    </button>
+                    <button type="button" class="place-filter" data-category="POPULAR" aria-pressed="false">
+                        <span class="dot dot-popular" aria-hidden="true"></span><span class="place-filter-text"></span>
+                    </button>
+                    <button type="button" class="place-filter" data-category="MEDIUM" aria-pressed="false">
+                        <span class="dot dot-medium" aria-hidden="true"></span><span class="place-filter-text"></span>
+                    </button>
+                    <button type="button" class="place-filter" data-category="UNDISCOVERED" aria-pressed="false">
+                        <span class="dot dot-undiscovered" aria-hidden="true"></span><span class="place-filter-text"></span>
+                    </button>
+                </div>
+            </div>
+
+            <p class="place-search-count" id="place-search-count" role="status"></p>
+            <ul class="place-results" id="place-results"></ul>
+            <p class="place-results-empty" id="place-results-empty" hidden></p>
+        </div>
+
         <div class="map-layout">
             <!-- Levo: mapa sa gradovima -->
             <div class="map-card">
