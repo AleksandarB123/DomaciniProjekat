@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Domaćin · Zahtevi za ture</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="cilim cilim-wide" aria-hidden="true"></div>
+
+<header class="site-header">
+    <a href="index.html" class="logo">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20l6-11 4 6 3-4 5 9z"></path>
+            <circle cx="17" cy="5" r="2"></circle>
+        </svg>
+        Domaćin
+    </a>
+
+    <div class="header-right">
+        <nav class="main-nav">
+            <a href="index.html">Početna</a>
+            <a href="index.html#mapa">Mapa</a>
+        </nav>
+
+        <div class="header-actions" id="user-actions" hidden>
+            <span class="points-pill">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.2">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"></path>
+                </svg>
+                <span id="points-text"></span>
+            </span>
+
+            <div class="avatar-menu">
+                <button type="button" class="avatar" id="avatar-btn"
+                        aria-haspopup="true" aria-expanded="false" aria-controls="user-menu"></button>
+                <div class="user-menu" id="user-menu" hidden>
+                    <div class="user-menu-name" id="menu-name"></div>
+                    <div class="user-menu-email" id="menu-email"></div>
+                    <a href="profile.html" class="user-menu-link">Profil</a>
+                    <a href="requests.html" class="user-menu-link" aria-current="page">Zahtevi za ture</a>
+                    <button type="button" class="user-menu-logout" id="logout-btn">Odjavi se</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="profile-page requests-page">
+    <p class="map-status" id="page-status" role="status">Učitavam zahteve...</p>
+
+    <div id="page-content" hidden>
+        <div class="requests-intro">
+            <span class="badge">
+                <svg aria-hidden="true" width="34" height="8" viewBox="0 0 34 8">
+                    <path d="M0 4 L4 0 L8 4 L4 8 Z" fill="#b3372c"></path>
+                    <path d="M13 4 L17 0 L21 4 L17 8 Z" fill="#1d1d1b"></path>
+                    <path d="M26 4 L30 0 L34 4 L30 8 Z" fill="#b3372c"></path>
+                </svg>
+                Ture
+            </span>
+            <h1 class="section-title">Zahtevi za ture</h1>
+            <p class="section-lead">Pronađi domaćina i zamoli ga da te provede kroz svoj grad. Kad prihvati, videćeš njegov email i telefon da se dogovorite.</p>
+        </div>
+
+        <div class="requests-grid">
+            <!-- Slanje novog zahteva -->
+            <section class="card" aria-labelledby="new-request-title">
+                <div class="cilim cilim-card" aria-hidden="true"></div>
+                <div class="card-body">
+                    <h2 class="profile-card-title" id="new-request-title">Pošalji zahtev</h2>
+
+                    <div class="alert" id="form-alert" role="alert" hidden></div>
+                    <p class="request-success" id="form-success" role="status" hidden></p>
+
+                    <form id="request-form" novalidate>
+                        <!-- Domacin: pretraga po imenu ili tacnom emailu -->
+                        <div class="field">
+                            <label for="host-search">Domaćin</label>
+                            <div id="host-picker">
+                                <input id="host-search" type="search" autocomplete="off"
+                                       placeholder="Ime i prezime ili tačan email"
+                                       aria-describedby="hostId-hint hostId-error" aria-controls="host-results">
+                                <ul class="host-results" id="host-results" hidden></ul>
+                            </div>
+                            <div class="host-selected" id="host-selected" hidden>
+                                <span class="host-avatar" id="host-selected-avatar" aria-hidden="true"></span>
+                                <span class="host-selected-name" id="host-selected-name"></span>
+                                <button type="button" class="host-change" id="host-change">Promeni</button>
+                            </div>
+                            <input type="hidden" name="hostId" id="hostId">
+                            <p class="field-hint" id="hostId-hint">Ukucaj bar 2 slova imena, ili ceo email.</p>
+                            <p class="field-error" id="hostId-error"></p>
+                        </div>
+
+                        <div class="field">
+                            <label for="cityId">Grad</label>
+                            <select id="cityId" name="cityId" aria-describedby="cityId-error">
+                                <option value="">Izaberi grad</option>
+                            </select>
+                            <p class="field-error" id="cityId-error"></p>
+                        </div>
+
+                        <div class="row">
+                            <div class="field">
+                                <label for="tourDate">Datum</label>
+                                <input id="tourDate" name="tourDate" type="date" aria-describedby="tourDate-error">
+                                <p class="field-error" id="tourDate-error"></p>
+                            </div>
+
+                            <div class="field">
+                                <label for="guestsCount">Broj gostiju</label>
+                                <input id="guestsCount" name="guestsCount" type="number" min="1" max="20" value="1"
+                                       aria-describedby="guestsCount-error">
+                                <p class="field-error" id="guestsCount-error"></p>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="message">Poruka <span class="label-optional">(nije obavezno)</span></label>
+                            <textarea id="message" name="message" rows="4" maxlength="500"
+                                      placeholder="Šta bi voleo da vidiš i probaš?"
+                                      aria-describedby="message-error"></textarea>
+                            <p class="field-error" id="message-error"></p>
+                        </div>
+
+                        <button type="submit" class="btn" id="submit-btn">Pošalji zahtev</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Primljeni i poslati zahtevi -->
+            <section class="requests-lists" aria-label="Moji zahtevi">
+                <div class="requests-tabs" role="tablist" aria-label="Vrsta zahteva">
+                    <button type="button" class="requests-tab" role="tab" id="tab-received"
+                            aria-controls="panel-received" aria-selected="true">
+                        Primljeni <span class="tab-count" id="count-received"></span>
+                    </button>
+                    <button type="button" class="requests-tab" role="tab" id="tab-sent"
+                            aria-controls="panel-sent" aria-selected="false" tabindex="-1">
+                        Poslati <span class="tab-count" id="count-sent"></span>
+                    </button>
+                </div>
+
+                <div class="alert" id="list-alert" role="alert" hidden></div>
+
+                <div role="tabpanel" id="panel-received" aria-labelledby="tab-received">
+                    <div class="request-list" id="received-list"></div>
+                    <p class="reviews-empty" id="received-empty" hidden>Još ti niko nije poslao zahtev za turu.</p>
+                </div>
+
+                <div role="tabpanel" id="panel-sent" aria-labelledby="tab-sent" hidden>
+                    <div class="request-list" id="sent-list"></div>
+                    <p class="reviews-empty" id="sent-empty" hidden>Još nisi poslao nijedan zahtev.</p>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<div class="cilim cilim-wide cilim-bottom" aria-hidden="true"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/format.js"></script>
+<script src="js/user-menu.js"></script>
+<script src="js/requests.js"></script>
+</body>
+</html>

@@ -47,6 +47,32 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), request, Map.of());
     }
 
+    // Vrednost polja nema smisla (npr. zahtev samom sebi) -> 400 sa greskom za to polje
+    @ExceptionHandler(InvalidFieldException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidField(InvalidFieldException ex,
+                                                            HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request, Map.of(ex.getField(), ex.getMessage()));
+    }
+
+    // Grad, zahtev ili drugi zapis ne postoji -> 404
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(NotFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), request, Map.of());
+    }
+
+    // Tudji zahtev -> 403
+    @ExceptionHandler(ForbiddenActionException.class)
+    public ResponseEntity<ErrorResponse> handleForbidden(ForbiddenActionException ex,
+                                                         HttpServletRequest request) {
+        return build(HttpStatus.FORBIDDEN, ex.getMessage(), request, Map.of());
+    }
+
+    // Radnja nije moguca u ovom stanju (npr. zahtev je vec obradjen) -> 409
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(ConflictException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), request, Map.of());
+    }
+
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message,
                                                 HttpServletRequest request, Map<String, String> errors) {
         ErrorResponse body = new ErrorResponse(

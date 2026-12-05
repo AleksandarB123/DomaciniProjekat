@@ -32,7 +32,7 @@ form.addEventListener("input", (event) => {
 
 // ?next=profile.html -> posle prijave idi na profil.
 // Dozvoljene su samo nase stranice, da link ne moze da posalje korisnika na drugi sajt.
-const ALLOWED_NEXT_PAGES = ["index.html", "profile.html"];
+const ALLOWED_NEXT_PAGES = ["index.html", "profile.html", "requests.html"];
 
 function nextPage() {
     const next = new URLSearchParams(window.location.search).get("next");

@@ -43,8 +43,9 @@ async function apiRequest(method, path, options = {}) {
     return data;
 }
 
-function apiPost(path, body) {
-    return apiRequest("POST", path, { body });
+// token se salje samo za zasticene endpointe (los token daje 401 i na javnim)
+function apiPost(path, body, token) {
+    return apiRequest("POST", path, { body, token });
 }
 
 // Za zahteve koji traze prijavljenog korisnika
