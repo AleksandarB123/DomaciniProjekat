@@ -18,6 +18,15 @@ function achievementsWordSr(n) {
     return n % 10 === 1 && n % 100 !== 11 ? "dostignuće" : "dostignuća";
 }
 
+// Poeni dostignuca (od njihovog zbira zavisi nivo; nisu bodovi za ture): 1 poen, 2 poena, 5 poena, 21 poen...
+function achievementPointsWordSr(n) {
+    return n % 10 === 1 && n % 100 !== 11 ? "poen" : "poena";
+}
+
+function poenaSr(n) {
+    return n + " " + achievementPointsWordSr(n);
+}
+
 // 1 mesto, 2 mesta, 5 mesta, 21 mesto...
 function placesWordSr(n) {
     return n % 10 === 1 && n % 100 !== 11 ? "mesto" : "mesta";

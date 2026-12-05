@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import com.domacini.backend.entity.City;
 import com.domacini.backend.entity.TourRequest;
 import com.domacini.backend.entity.TourRequestStatus;
 import jakarta.persistence.LockModeType;
@@ -33,4 +34,14 @@ public interface TourRequestRepository extends JpaRepository<TourRequest, UUID> 
     // Da gost ne posalje isti zahtev dvaput dok prvi jos ceka odgovor
     boolean existsByGuestIdAndHostIdAndTourDateAndStatus(UUID guestId, UUID hostId,
                                                          LocalDate tourDate, TourRequestStatus status);
+
+    // Za dostignuca (AchievementService): broj tura korisnika kao gosta, odnosno kao domacina
+    long countByGuestIdAndStatus(UUID guestId, TourRequestStatus status);
+
+    long countByHostIdAndStatus(UUID hostId, TourRequestStatus status);
+
+    // Za dostignuca: razliciti gradovi u kojima je korisnik bio gost na turi sa tim statusom
+    @Query("SELECT DISTINCT r.city FROM TourRequest r WHERE r.guest.id = :guestId AND r.status = :status")
+    List<City> findCitiesByGuestIdAndStatus(@Param("guestId") UUID guestId,
+                                            @Param("status") TourRequestStatus status);
 }

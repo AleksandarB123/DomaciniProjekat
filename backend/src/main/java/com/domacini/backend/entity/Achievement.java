@@ -28,7 +28,7 @@ public class Achievement {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    // Jedinstven kod, npr. FIRST_CHECK_IN
+    // Jedinstven kod, npr. FIRST_TOUR
     @Column(name = "code", nullable = false, unique = true, length = 50)
     private String code;
 
@@ -48,4 +48,9 @@ public class Achievement {
     // Koliko je potrebno za achievement, npr. 5 razlicitih gradova
     @Column(name = "threshold", nullable = false)
     private Integer threshold;
+
+    // Poeni dostignuca: njihov zbir odredjuje nivo igraca (UserLevel).
+    // To nisu bodovi kojima se placaju ture (User.points).
+    @Column(name = "points", nullable = false)
+    private Integer points;
 }

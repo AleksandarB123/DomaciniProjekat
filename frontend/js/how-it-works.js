@@ -1,6 +1,6 @@
-// Stranica "Kako funkcionise": kako se dodeljuju bodovi i nivoi igraca.
+// Stranica "Kako funkcionise": kako se dodeljuju bodovi, nivoi igraca i dostignuca.
 // Brojevi stizu sa backenda (GET /api/rules), primeri gradova iz GET /api/cities,
-// a za prijavljenog korisnika i njegov nivo (GET /api/users/me/profile).
+// a za prijavljenog korisnika i njegov nivo i dostignuca (GET /api/users/me/profile).
 
 const LEVEL_NAMES = {
     BUREK: "Burek",
@@ -171,9 +171,9 @@ function renderLevels() {
             nameCell.append(you);
         }
 
-        const n = level.requiredAchievements;
+        const n = level.requiredAchievementPoints;
         const condition = document.createElement("td");
-        condition.textContent = n === 0 ? "Od registracije" : n + " " + achievementsWordSr(n);
+        condition.textContent = n === 0 ? "Od registracije" : poenaSr(n);
 
         const multiplier = document.createElement("td");
         multiplier.textContent = formatMultiplierSr(level.pointsMultiplier);
@@ -198,8 +198,8 @@ function renderProgress() {
     if (!viewerProfile) {
         setText("progress-label", "Nivoi");
         setText("progress-title", "Svako počinje kao " + LEVEL_NAMES[rules.levels[0].code]);
-        setText("progress-text", "Napravi profil i skupljaj dostignuća. Svako dostignuće te približava " +
-            "višem nivou, a viši nivo množi bodove koje dobijaš kao domaćin.");
+        setText("progress-text", "Napravi profil i skupljaj dostignuća. Svako dostignuće donosi poene, " +
+            "zbir poena podiže tvoj nivo, a viši nivo množi bodove koje dobijaš kao domaćin.");
         wrap.hidden = true;
         caption.hidden = true;
         actions.replaceChildren(
@@ -209,7 +209,7 @@ function renderProgress() {
         return;
     }
 
-    const { level, nextLevel, achievementCount } = viewerProfile;
+    const { level, nextLevel, achievementPoints } = viewerProfile;
     const example = rules.categories.find((c) => c.code === EXAMPLE_CATEGORY);
 
     setText("progress-label", "Tvoj nivo");
@@ -219,17 +219,95 @@ function renderProgress() {
 
     const bar = document.getElementById("progress-bar");
     if (nextLevel) {
-        const percent = Math.min(100, Math.round((achievementCount / nextLevel.requiredAchievements) * 100));
+        const needed = nextLevel.requiredAchievementPoints;
+        const percent = Math.min(100, Math.round((achievementPoints / needed) * 100));
         bar.style.width = percent + "%";
-        caption.textContent = achievementCount + " / " + nextLevel.requiredAchievements + " dostignuća do nivoa " +
+        caption.textContent = achievementPoints + " / " + poenaSr(needed) + " do nivoa " +
             LEVEL_NAMES[nextLevel.code] + " (" + formatMultiplierSr(nextLevel.pointsMultiplier) + ")";
     } else {
         bar.style.width = "100%";
-        caption.textContent = "Najviši nivo je tvoj!";
+        caption.textContent = "Najviši nivo je tvoj! Imaš " + poenaSr(achievementPoints) + ".";
     }
     wrap.hidden = false;
     caption.hidden = false;
     actions.replaceChildren(makeLink("profile.html", "Pogledaj svoj profil", "btn-link btn-link-primary"));
+}
+
+// ---------- Dostignuca ----------
+
+// Dostignuca domacina; sva ostala su dostignuca turiste
+const HOST_ACHIEVEMENT_TYPES = ["TOURS_HOSTED", "FIVE_STAR_REVIEWS"];
+
+// Katalog iz /api/rules. Prijavljeni vidi i koja dostignuca je vec osvojio.
+function renderAchievementCatalog() {
+    const earnedCodes = new Set(viewerProfile
+        ? viewerProfile.achievements.filter((a) => a.earned).map((a) => a.code)
+        : []);
+    const guestItems = [];
+    const hostItems = [];
+
+    rules.achievements.forEach((achievement) => {
+        const isEarned = earnedCodes.has(achievement.code);
+
+        let icon;
+        if (achievement.iconUrl) {
+            icon = document.createElement("img");
+            icon.src = achievement.iconUrl;
+            icon.alt = "";
+            icon.width = 44;
+            icon.height = 44;
+        } else {
+            // Dostignuce bez slike dobija medalju
+            icon = document.createElement("span");
+            icon.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" ' +
+                'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"></circle>' +
+                '<path d="M8.5 14L7 22l5-3 5 3-1.5-8"></path></svg>';
+        }
+        icon.className = "rules-achievement-icon";
+
+        const name = document.createElement("span");
+        name.className = "rules-achievement-name";
+        name.textContent = achievement.name;
+
+        const description = document.createElement("span");
+        description.className = "rules-achievement-description";
+        description.textContent = achievement.description || "";
+
+        const text = document.createElement("div");
+        text.className = "rules-achievement-text";
+        text.append(name, description);
+
+        const points = document.createElement("span");
+        points.className = "rules-achievement-points";
+        points.textContent = "+" + poenaSr(achievement.points);
+
+        const meta = document.createElement("div");
+        meta.className = "rules-achievement-meta";
+        meta.append(points);
+        if (isEarned) {
+            const earned = document.createElement("span");
+            earned.className = "rules-achievement-earned";
+            earned.textContent = "Osvojeno";
+            meta.append(earned);
+        }
+
+        const item = document.createElement("li");
+        item.className = "rules-achievement" + (isEarned ? " is-earned" : "");
+        item.append(icon, text, meta);
+
+        (HOST_ACHIEVEMENT_TYPES.includes(achievement.type) ? hostItems : guestItems).push(item);
+    });
+
+    document.getElementById("achievements-guest").replaceChildren(...guestItems);
+    document.getElementById("achievements-host").replaceChildren(...hostItems);
+}
+
+// Sadrzaj se prikazuje tek posle ucitavanja, pa pregledac ne moze sam da skoci na npr. #dostignuca
+function scrollToHash() {
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target) {
+        target.scrollIntoView();
+    }
 }
 
 // ---------- Zaglavlje ----------
@@ -280,8 +358,10 @@ async function loadPage() {
     renderCategories();
     renderLevels();
     renderProgress();
+    renderAchievementCatalog();
     statusEl.hidden = true;
     contentEl.hidden = false;
+    scrollToHash();
 }
 
 // Posle odjave stranica ostaje, samo se prikazuje kao za gosta
@@ -291,6 +371,7 @@ initUserMenu(() => {
     if (rules) {
         renderLevels();
         renderProgress();
+        renderAchievementCatalog();
     }
 });
 

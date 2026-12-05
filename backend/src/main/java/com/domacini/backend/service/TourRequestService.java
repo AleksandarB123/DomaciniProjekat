@@ -36,6 +36,7 @@ public class TourRequestService {
     private final UserRepository userRepository;
     private final CityRepository cityRepository;
     private final TourRequestMapper tourRequestMapper;
+    private final AchievementService achievementService;
 
     @Transactional
     public TourRequestResponse create(UUID guestId, CreateTourRequestRequest request) {
@@ -113,6 +114,7 @@ public class TourRequestService {
 
     // Gost potvrdjuje da je tura odrzana i bila dobra. Tada se prenose bodovi:
     // gostu se skida cena mesta, a domacin dobija cenu mesta x mnozilac svog nivoa.
+    // Zavrsena tura moze obojici doneti i nova dostignuca (AchievementService).
     @Transactional
     public TourRequestResponse complete(UUID requestId, UUID userId) {
         TourRequest request = tourRequestRepository.findByIdForUpdate(requestId)
@@ -145,7 +147,10 @@ public class TourRequestService {
         requireEnoughPoints(guest, city);
 
         int guestPoints = pointsPerTour(city);
-        UserLevel hostLevel = UserLevel.fromAchievementCount(host.getAchievements().size());
+        // Nivo domacina zavisi od zbira poena njegovih dostignuca; refresh mu prvo dodeli
+        // dostignuca do kojih je vec stigao (npr. posle novih utisaka)
+        achievementService.refresh(host);
+        UserLevel hostLevel = UserLevel.fromAchievementPoints(achievementService.earnedPoints(host));
         int hostPoints = (int) Math.round(guestPoints * hostLevel.getPointsMultiplier());
 
         guest.setPoints(guest.getPoints() - guestPoints);
@@ -155,6 +160,10 @@ public class TourRequestService {
         request.setCompletedAt(LocalDateTime.now());
         request.setGuestPoints(guestPoints);
         request.setHostPoints(hostPoints);
+
+        // Zavrsena tura se odmah broji za dostignuca, i gostu i domacinu
+        achievementService.refresh(guest);
+        achievementService.refresh(host);
         return tourRequestMapper.toResponse(request);
     }
 

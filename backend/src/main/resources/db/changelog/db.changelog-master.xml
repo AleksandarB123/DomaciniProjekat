@@ -84,4 +84,26 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="014-add-achievement-points" author="domacini">
+        <sqlFile path="scripts/014-add-achievement-points.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <sql>ALTER TABLE achievements DROP COLUMN points;</sql>
+        </rollback>
+    </changeSet>
+
+    <!-- Katalog dostignuca je deo aplikacije (nije demo) -->
+    <changeSet id="015-insert-achievements" author="domacini">
+        <sqlFile path="scripts/015-insert-achievements.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <sql>DELETE FROM user_achievements; DELETE FROM achievements;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="016-insert-demo-user-achievements" author="domacini" context="demo">
+        <sqlFile path="scripts/016-insert-demo-user-achievements.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <sql>DELETE FROM user_achievements WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@lokalac.test');</sql>
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

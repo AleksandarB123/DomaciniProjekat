@@ -1,4 +1,5 @@
-// Stranica "Moj profil": svi podaci prijavljenog korisnika (GET /api/users/me/profile)
+// Stranica "Moj profil": svi podaci prijavljenog korisnika (GET /api/users/me/profile).
+// Nivo zavisi od zbira poena osvojenih dostignuca (achievementPoints), ne od bodova za ture.
 
 const LEVEL_NAMES = {
     BUREK: "Burek",
@@ -52,7 +53,8 @@ function renderUser(user, profile) {
     setText("stat-level", LEVEL_NAMES[profile.level.code]);
     setText("stat-level-label", "nivo · " + formatMultiplierSr(profile.level.pointsMultiplier));
     setText("stat-achievements", profile.achievementCount);
-    setText("stat-achievements-label", achievementsWordSr(profile.achievementCount));
+    setText("stat-achievements-label",
+        achievementsWordSr(profile.achievementCount) + " · " + poenaSr(profile.achievementPoints));
 
     setText("detail-first-name", user.firstName);
     setText("detail-last-name", user.lastName);
@@ -65,23 +67,24 @@ function renderUser(user, profile) {
 // ---------- Nivo i napredak ----------
 
 function renderLevel(profile) {
-    const { level, nextLevel, levels, achievementCount } = profile;
+    const { level, nextLevel, levels, achievementPoints } = profile;
 
     setText("level-name", LEVEL_NAMES[level.code]);
     document.getElementById("level-icon").src = LEVEL_IMAGES[level.code];
     setText("level-multiplier", "Množilac bodova " + formatMultiplierSr(level.pointsMultiplier));
 
-    // Kao u dizajnu: traka pokazuje koliko dostignuca imas od broja potrebnog za sledeci nivo
+    // Traka pokazuje koliko poena dostignuca imas od broja potrebnog za sledeci nivo
     const progress = document.getElementById("level-progress");
     if (nextLevel) {
-        const percent = Math.min(100, Math.round((achievementCount / nextLevel.requiredAchievements) * 100));
+        const needed = nextLevel.requiredAchievementPoints;
+        const percent = Math.min(100, Math.round((achievementPoints / needed) * 100));
         progress.style.width = percent + "%";
         setText("level-progress-text",
-            achievementCount + " / " + nextLevel.requiredAchievements + " dostignuća do nivoa " +
+            achievementPoints + " / " + poenaSr(needed) + " do nivoa " +
             LEVEL_NAMES[nextLevel.code] + " (" + formatMultiplierSr(nextLevel.pointsMultiplier) + ")");
     } else {
         progress.style.width = "100%";
-        setText("level-progress-text", "Najviši nivo je tvoj!");
+        setText("level-progress-text", "Najviši nivo je tvoj! Imaš " + poenaSr(achievementPoints) + ".");
     }
 
     // Svi nivoi: predjeni, trenutni (zlatni) i sledeci (isprekidani)
@@ -117,9 +120,9 @@ function renderLevel(profile) {
 
         const requirement = document.createElement("span");
         requirement.className = "level-step-requirement";
-        requirement.textContent = l.requiredAchievements === 0
+        requirement.textContent = l.requiredAchievementPoints === 0
             ? "na početku"
-            : l.requiredAchievements + " " + achievementsWordSr(l.requiredAchievements);
+            : poenaSr(l.requiredAchievementPoints);
 
         const multiplier = document.createElement("span");
         multiplier.className = "level-step-multiplier";
@@ -132,14 +135,43 @@ function renderLevel(profile) {
 
 // ---------- Dostignuca ----------
 
-function renderAchievements(achievements) {
+// Traka napretka za dostignuce koje jos nije osvojeno, npr. 2 / 5
+function buildAchievementProgress(a) {
+    const bar = document.createElement("div");
+    bar.className = "achievement-progress-bar";
+    bar.style.width = Math.round((a.progress / a.threshold) * 100) + "%";
+
+    // Traka je samo ukras, isti podatak pise pored nje
+    const track = document.createElement("div");
+    track.className = "achievement-progress-track";
+    track.setAttribute("aria-hidden", "true");
+    track.append(bar);
+
+    const text = document.createElement("span");
+    text.className = "achievement-progress-text";
+    text.textContent = a.progress + " / " + a.threshold;
+
+    const wrap = document.createElement("div");
+    wrap.className = "achievement-progress";
+    wrap.append(track, text);
+    return wrap;
+}
+
+// Sva dostignuca: osvojena (sa datumom) i ostala sa napretkom. Redosled stize sa backenda.
+function renderAchievements(profile) {
+    const achievements = profile.achievements;
     const list = document.getElementById("achievements-list");
     list.replaceChildren();
     document.getElementById("achievements-empty").hidden = achievements.length > 0;
 
+    const summary = document.getElementById("achievements-summary");
+    summary.hidden = achievements.length === 0;
+    summary.textContent = "Osvojeno " + profile.achievementCount + " od " + achievements.length +
+        " · " + poenaSr(profile.achievementPoints);
+
     achievements.forEach((a) => {
         const card = document.createElement("article");
-        card.className = "achievement-card";
+        card.className = "achievement-card" + (a.earned ? "" : " is-locked");
 
         const icon = document.createElement("span");
         icon.className = "achievement-icon";
@@ -166,11 +198,23 @@ function renderAchievements(achievements) {
         description.className = "achievement-description";
         description.textContent = a.description || "";
 
-        const earned = document.createElement("span");
-        earned.className = "achievement-earned";
-        earned.textContent = "Osvojeno " + formatDateSr(a.earnedAt);
+        // Donji red: datum osvajanja ili napredak, a desno koliko poena dostignuce nosi
+        const footer = document.createElement("div");
+        footer.className = "achievement-footer";
+        if (a.earned) {
+            const earned = document.createElement("span");
+            earned.className = "achievement-earned";
+            earned.textContent = "Osvojeno " + formatDateSr(a.earnedAt);
+            footer.append(earned);
+        } else {
+            footer.append(buildAchievementProgress(a));
+        }
+        const points = document.createElement("span");
+        points.className = "achievement-points";
+        points.textContent = "+" + poenaSr(a.points);
+        footer.append(points);
 
-        body.append(name, description, earned);
+        body.append(name, description, footer);
         card.append(icon, body);
         list.append(card);
     });
@@ -189,7 +233,7 @@ async function loadProfile() {
         const profile = await apiGet("/users/me/profile", token);
         renderUser(profile.user, profile);
         renderLevel(profile);
-        renderAchievements(profile.achievements);
+        renderAchievements(profile);
         statusEl.hidden = true;
         contentEl.hidden = false;
     } catch (error) {

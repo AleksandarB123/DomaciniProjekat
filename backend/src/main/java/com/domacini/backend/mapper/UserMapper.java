@@ -1,11 +1,9 @@
 package com.domacini.backend.mapper;
 
-import com.domacini.backend.dto.EarnedAchievementResponse;
 import com.domacini.backend.dto.RegisterRequest;
 import com.domacini.backend.dto.UserResponse;
 import com.domacini.backend.dto.UserSummaryResponse;
 import com.domacini.backend.entity.User;
-import com.domacini.backend.entity.UserAchievement;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -30,10 +28,4 @@ public interface UserMapper {
     UserSummaryResponse toSummary(User user);
 
     List<UserSummaryResponse> toSummaries(List<User> users);
-
-    @Mapping(target = "code", source = "achievement.code")
-    @Mapping(target = "name", source = "achievement.name")
-    @Mapping(target = "description", source = "achievement.description")
-    @Mapping(target = "iconUrl", source = "achievement.iconUrl")
-    EarnedAchievementResponse toEarnedAchievement(UserAchievement userAchievement);
 }
