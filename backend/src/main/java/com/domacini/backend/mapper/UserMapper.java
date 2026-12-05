@@ -3,10 +3,13 @@ package com.domacini.backend.mapper;
 import com.domacini.backend.dto.EarnedAchievementResponse;
 import com.domacini.backend.dto.RegisterRequest;
 import com.domacini.backend.dto.UserResponse;
+import com.domacini.backend.dto.UserSummaryResponse;
 import com.domacini.backend.entity.User;
 import com.domacini.backend.entity.UserAchievement;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+
+import java.util.List;
 
 // componentModel = "spring" znaci da MapStruct pravi Spring bean,
 // pa mapper mozes da ubacis u servis kroz konstruktor
@@ -23,6 +26,10 @@ public interface UserMapper {
     User toEntity(RegisterRequest request);
 
     UserResponse toResponse(User user);
+
+    UserSummaryResponse toSummary(User user);
+
+    List<UserSummaryResponse> toSummaries(List<User> users);
 
     @Mapping(target = "code", source = "achievement.code")
     @Mapping(target = "name", source = "achievement.name")

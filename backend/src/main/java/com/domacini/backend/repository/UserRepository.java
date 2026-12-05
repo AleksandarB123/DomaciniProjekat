@@ -2,8 +2,12 @@ package com.domacini.backend.repository;
 
 import java.util.UUID;
 import com.domacini.backend.entity.User;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
@@ -12,4 +16,19 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     // Trebace za prijavu
     Optional<User> findByEmail(String email);
+
+    // Pretraga domacina: deo imena i prezimena, ili tacan email.
+    // Email se ne trazi po delu, da pretraga ne bi otkrivala tudje adrese.
+    // namePattern je vec u obliku %tekst% sa escape znakom '!' (vidi UserService.search).
+    @Query("""
+            SELECT u FROM User u
+            WHERE u.id <> :excludeId
+              AND (LOWER(CONCAT(u.firstName, ' ', u.lastName)) LIKE :namePattern ESCAPE '!'
+                   OR LOWER(u.email) = :email)
+            ORDER BY u.firstName, u.lastName
+            """)
+    List<User> search(@Param("namePattern") String namePattern,
+                      @Param("email") String email,
+                      @Param("excludeId") UUID excludeId,
+                      Pageable pageable);
 }

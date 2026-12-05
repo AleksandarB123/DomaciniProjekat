@@ -40,4 +40,11 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="006-create-tour-requests" author="domacini">
+        <sqlFile path="scripts/006-create-tour-requests.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <dropTable tableName="tour_requests"/>
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>
