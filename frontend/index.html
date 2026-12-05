@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Domaćin · Budi domaćin u svom gradu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Promena jezika (fiksno dugme uz desnu ivicu) -->
+<button type="button" class="lang-btn" id="lang-btn">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"></path>
+    </svg>
+    <span id="lang-label">Change the<br>language</span>
+    <span class="lang-code" id="lang-code">EN</span>
+</button>
+
+<div class="cilim cilim-wide" aria-hidden="true"></div>
+
+<header class="site-header">
+    <a href="index.html" class="logo">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20l6-11 4 6 3-4 5 9z"></path>
+            <circle cx="17" cy="5" r="2"></circle>
+        </svg>
+        Domaćin
+    </a>
+
+    <div class="header-right">
+        <!-- Mapa vodi na sekciju ispod; ostale sekcije jos ne postoje -->
+        <nav class="main-nav" id="main-nav">
+            <a href="#mapa" data-i18n="navMap">Mapa</a>
+            <a href="#" data-i18n="navHow">Kako funkcioniše</a>
+            <a href="#" data-i18n="navPoints">Bodovi</a>
+            <a href="#" data-i18n="navAchievements">Dostignuća</a>
+            <a href="#" data-i18n="navSocial">Društvo</a>
+        </nav>
+
+        <!-- Gost: oba bloka su skrivena dok JS ne proveri da li je korisnik prijavljen -->
+        <div class="header-actions" id="guest-actions" hidden>
+            <a href="login.html" class="pill-link" data-i18n="login">Prijavi se</a>
+        </div>
+
+        <!-- Prijavljen korisnik -->
+        <div class="header-actions" id="user-actions" hidden>
+            <span class="points-pill">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.2">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"></path>
+                </svg>
+                <span id="points-text"></span>
+            </span>
+
+            <div class="avatar-menu">
+                <button type="button" class="avatar" id="avatar-btn"
+                        aria-haspopup="true" aria-expanded="false" aria-controls="user-menu"></button>
+                <div class="user-menu" id="user-menu" hidden>
+                    <div class="user-menu-name" id="menu-name"></div>
+                    <div class="user-menu-email" id="menu-email"></div>
+                    <a href="profile.html" class="user-menu-link" data-i18n="profileLink">Profil</a>
+                    <button type="button" class="user-menu-logout" id="logout-btn" data-i18n="logout">Odjavi se</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main>
+<div class="landing">
+    <section class="hero hero-landing">
+        <div class="hero-text">
+            <span class="badge">
+                <svg aria-hidden="true" width="34" height="8" viewBox="0 0 34 8">
+                    <path d="M0 4 L4 0 L8 4 L4 8 Z" fill="#b3372c"></path>
+                    <path d="M13 4 L17 0 L21 4 L17 8 Z" fill="#1d1d1b"></path>
+                    <path d="M26 4 L30 0 L34 4 L30 8 Z" fill="#b3372c"></path>
+                </svg>
+                <span id="hero-badge">Prvi put si ovde? Dobro nam došli!</span>
+            </span>
+
+            <h1 data-i18n-html="title">Budi domaćin u svom gradu.<br>Budi turista u tuđem.</h1>
+
+            <p class="lead" data-i18n="lead">
+                Na Domaćinu je svako i jedno i drugo. Provedeš goste kroz svoj kraj i zaradiš bodove,
+                a onda ih potrošiš kad putuješ kod drugih domaćina po Srbiji.
+            </p>
+
+            <div class="hero-actions">
+                <a href="register.html" class="btn-link btn-link-primary" id="cta-register"
+                   data-i18n="ctaRegister">Napravi profil</a>
+                <a href="#" class="btn-link btn-link-light" data-i18n="ctaHow">Kako funkcioniše?</a>
+            </div>
+        </div>
+
+        <div class="hero-art">
+            <div class="cilim cilim-vertical" aria-hidden="true"></div>
+            <svg role="img" id="hero-illustration" aria-label="Ilustracija: brda, manastir i sunce nad selom"
+                 viewBox="0 0 400 440" preserveAspectRatio="xMidYMax slice" class="hero-illustration">
+                <circle cx="290" cy="110" r="46" fill="#f2c75c"></circle>
+                <path d="M0 250 Q80 170 170 230 T400 190 V440 H0 Z" fill="#9fb59a"></path>
+                <path d="M0 300 Q110 230 220 290 T400 270 V440 H0 Z" fill="#6f9474"></path>
+                <g transform="translate(232 214)">
+                    <rect x="0" y="22" width="44" height="34" fill="#f6efe0"></rect>
+                    <path d="M-4 24 L22 6 L48 24 Z" fill="#b3372c"></path>
+                    <rect x="15" y="-6" width="14" height="16" fill="#f6efe0"></rect>
+                    <path d="M13 -4 Q22 -20 31 -4 Z" fill="#7a5a2a"></path>
+                    <path d="M22 -26 V-16 M18 -22 H26" stroke="#7a5a2a" stroke-width="2"></path>
+                    <rect x="17" y="36" width="10" height="20" fill="#7a5a2a"></rect>
+                </g>
+                <path d="M0 350 Q140 290 260 340 T400 330 V440 H0 Z" fill="#3f6b4d"></path>
+                <g transform="translate(60 318)">
+                    <rect x="0" y="10" width="30" height="20" fill="#f6efe0"></rect>
+                    <path d="M-3 12 L15 0 L33 12 Z" fill="#8a4b2a"></path>
+                    <rect x="11" y="18" width="7" height="12" fill="#3f2a14"></rect>
+                </g>
+                <path d="M0 400 Q200 360 400 395 V440 H0 Z" fill="#2c5139"></path>
+            </svg>
+
+            <div class="sticker sticker-opanak" aria-hidden="true">
+                <svg width="64" height="40" viewBox="0 0 64 40">
+                    <path d="M4 30 Q32 40 60 30 L55 15 Q44 20 32 10 Q20 20 9 15 Z" fill="#4c4a2c" stroke="#2a2918"
+                          stroke-width="2" stroke-linejoin="round"></path>
+                    <path d="M10 26 Q32 33 54 26" stroke="#2a2918" stroke-width="1.5" fill="none"></path>
+                    <circle cx="18" cy="22" r="3.5" fill="#b3372c"></circle>
+                    <circle cx="18" cy="22" r="1.6" fill="#f6efe0"></circle>
+                </svg>
+                <span>Ajde, bre!</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Mapa utisaka: gradovi stizu sa backenda (GET /api/cities) -->
+<section class="band band-white" id="mapa" aria-labelledby="map-title">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <svg class="ornament" aria-hidden="true" width="58" height="12" viewBox="0 0 58 12">
+                    <path d="M0 6 L6 0 L12 6 L6 12 Z" fill="#b3372c"></path>
+                    <path d="M15 6 L21 0 L27 6 L21 12 Z" fill="#1d1d1b"></path>
+                    <path d="M18 6 L21 3 L24 6 L21 9 Z" fill="#e8c35a"></path>
+                    <path d="M30 6 L36 0 L42 6 L36 12 Z" fill="#b3372c"></path>
+                    <path d="M46 6 L52 0 L58 6 L52 12 Z" fill="#e8c35a"></path>
+                </svg>
+                <h2 class="section-title" id="map-title" data-i18n="mapTitle">Mapa utisaka</h2>
+                <p class="section-lead" data-i18n="mapLead">
+                    Klikni na grad i vidi kako su ga ocenili oni koji su već bili kod domaćina.
+                </p>
+            </div>
+
+            <div class="sticker sticker-opanci" aria-hidden="true">
+                <svg width="58" height="36" viewBox="0 0 64 40">
+                    <path d="M6 32 Q6 22 18 22 L38 22 Q50 21 54 11 Q58 8 59 15 Q60 31 44 35 L12 37 Q6 37 6 32 Z"
+                          fill="#8a4b2a" stroke="#4a2814" stroke-width="2" stroke-linejoin="round"></path>
+                    <path d="M18 22 L22 30 L28 22 L32 30 L38 22" stroke="#f3e6c4" stroke-width="1.6" fill="none"></path>
+                </svg>
+                <span>Opancima kroz Srbiju</span>
+            </div>
+        </div>
+
+        <div class="map-layout">
+            <!-- Levo: mapa sa gradovima -->
+            <div class="map-card">
+                <div class="map-canvas">
+                    <svg aria-hidden="true" viewBox="0 0 440 632" class="map-outline">
+                        <path d="M156 24 L175 42 L195 51 L210 76 L213 97 L230 115 L250 132 L275 147 L280 160 L272 181 L268 203 L290 213 L305 229 L335 243 L350 228 L375 215 L390 232 L380 250 L390 278 L398 291 L385 313 L370 341 L380 368 L400 396 L415 424 L430 452 L405 480 L385 514 L380 535 L366 553 L320 556 L290 563 L260 570 L235 591 L195 619 L180 591 L160 563 L135 528 L160 493 L150 473 L130 452 L105 431 L75 410 L55 389 L80 375 L80 348 L85 324 L70 299 L42 267 L50 243 L60 215 L55 197 L33 195 L40 174 L30 160 L70 139 L30 111 L25 76 L15 53 L40 31 L70 18 L100 15 L130 21 Z"
+                              fill="#c9d6c6" stroke="#6f9474" stroke-width="3" stroke-linejoin="round"></path>
+                        <path d="M155 480 L185 452 L210 424 L235 431 L260 459 L285 480 L305 521 L290 559"
+                              fill="none" stroke="#9fb59a" stroke-width="1.5" stroke-dasharray="5 5"></path>
+                        <path d="M60 205 Q120 190 170 215 Q215 230 268 205 Q300 200 340 245"
+                              fill="none" stroke="#8fb4c9" stroke-width="5" stroke-linecap="round"></path>
+                        <path d="M120 60 Q150 120 170 215" fill="none" stroke="#8fb4c9" stroke-width="3"
+                              stroke-linecap="round"></path>
+                    </svg>
+                    <!-- Dugmad za gradove pravi js/map.js kad stignu podaci -->
+                    <div class="city-pins" id="city-pins" role="group"></div>
+                </div>
+
+                <div class="map-legend">
+                    <span class="legend-item"><span class="dot dot-popular" aria-hidden="true"></span><span data-i18n="legendPopular">Popularni</span></span>
+                    <span class="legend-item"><span class="dot dot-medium" aria-hidden="true"></span><span data-i18n="legendMedium">Srednji</span></span>
+                    <span class="legend-item"><span class="dot dot-undiscovered" aria-hidden="true"></span><span data-i18n="legendUndiscovered">Neotkriveni (najviše bodova)</span></span>
+                </div>
+            </div>
+
+            <!-- Desno: izabrani grad -->
+            <div class="city-panel">
+                <p class="map-status" id="map-status" role="status"></p>
+
+                <div class="city-details" id="city-details" hidden>
+                    <article class="city-card" aria-live="polite">
+                        <div class="cilim cilim-card" aria-hidden="true"></div>
+                        <div class="city-card-body">
+                            <div class="city-card-top">
+                                <div>
+                                    <h3 class="city-name" id="city-name"></h3>
+                                    <p class="city-specialty" id="city-specialty"></p>
+                                </div>
+                                <span class="category-badge" id="city-badge"></span>
+                            </div>
+
+                            <div class="city-stats">
+                                <div class="city-stat">
+                                    <span class="city-points" id="city-points"></span>
+                                    <span class="city-stat-label" data-i18n="perTour">bodova po turi</span>
+                                </div>
+                                <div class="city-stat">
+                                    <span class="stars" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"></path></svg>
+                                        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"></path></svg>
+                                        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"></path></svg>
+                                        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"></path></svg>
+                                        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"></path></svg>
+                                    </span>
+                                    <span class="city-stat-label" data-i18n="noRatings">Još nema ocena</span>
+                                </div>
+                            </div>
+
+                            <p class="city-rzs" id="city-rzs"></p>
+                        </div>
+                    </article>
+
+                    <!-- Recenzije jos ne postoje u backendu -->
+                    <div class="reviews-empty">
+                        <span class="reviews-empty-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path>
+                            </svg>
+                        </span>
+                        <div>
+                            <p class="reviews-empty-title" data-i18n="noReviewsTitle">Još nema utisaka</p>
+                            <p class="reviews-empty-text" data-i18n="noReviewsText">
+                                Kad gosti obiđu ovaj grad sa domaćinom, ovde će se pojaviti njihove ocene i utisci.
+                            </p>
+                        </div>
+                    </div>
+
+                    <a href="register.html" class="btn-link btn-link-primary city-cta" id="city-cta" hidden></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="cilim cilim-divider" aria-hidden="true"></div>
+
+<!-- Domacini kojima mozes verovati -->
+<section class="band band-white" id="poverenje" aria-labelledby="trust-title">
+    <div class="container trust-layout">
+        <div>
+            <h2 class="section-title" id="trust-title" data-i18n="trustTitle">Domaćini kojima možeš verovati</h2>
+            <ul class="trust-list">
+                <li><span class="check" aria-hidden="true">✓</span><span data-i18n="trust1">Proverena lična karta svakog domaćina</span></li>
+                <li><span class="check" aria-hidden="true">✓</span><span data-i18n="trust2">Prvi susret uvek na javnom mestu</span></li>
+                <li><span class="check" aria-hidden="true">✓</span><span data-i18n="trust3">Anonimne ocene posle svakog susreta</span></li>
+            </ul>
+        </div>
+
+        <!-- Profili domacina jos ne postoje u backendu, pa je ovde poziv umesto izmisljenog domacina -->
+        <div class="host-card">
+            <div class="host-card-top">
+                <span class="host-avatar" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 11l9-7 9 7v9H3z"></path>
+                        <path d="M10 20v-5h4v5"></path>
+                    </svg>
+                </span>
+                <div>
+                    <div class="host-name" data-i18n="hostCardTitle">Ovde će biti tvoja priča</div>
+                    <div class="host-meta" data-i18n="hostCardMeta">Domaćin · tvoj grad i omiljena mesta</div>
+                </div>
+            </div>
+            <p class="host-quote" data-i18n="hostCardText">
+                Opiši šta bi pokazao gostu: kafanu, vidikovac, babinu pitu. Kad se prvi domaćini prijave,
+                ovde ćemo predstaviti njihove ture.
+            </p>
+            <a href="register.html" class="btn-link btn-link-primary host-card-cta" id="host-card-cta"
+               data-i18n="becomeHostShort" hidden>Postani domaćin</a>
+        </div>
+    </div>
+</section>
+
+<!-- Zavrsni poziv -->
+<section class="band band-accent final-cta" aria-labelledby="final-title">
+    <div class="container">
+        <div class="sticker sticker-welcome">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b3372c"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"></path>
+            </svg>
+            <span data-i18n="finalSticker">Dobro nam došli</span>
+        </div>
+        <h2 class="final-title" id="final-title" data-i18n="finalTitle">Tvoj kraj zaslužuje goste</h2>
+        <p class="final-text" data-i18n="finalText">Postani domaćin, skupljaj bodove i putuj po Srbiji.</p>
+        <!-- Tekst i link zavise od toga da li je korisnik prijavljen (js/landing.js) -->
+        <a href="register.html" class="btn-link btn-link-light" id="final-cta-btn">Postani domaćin</a>
+    </div>
+</section>
+</main>
+
+<div class="cilim cilim-wide cilim-bottom" aria-hidden="true"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/format.js"></script>
+<script src="js/user-menu.js"></script>
+<script src="js/landing.js"></script>
+<script src="js/map.js"></script>
+</body>
+</html>

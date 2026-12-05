@@ -1,0 +1,24 @@
+// Pomocne funkcije za prikaz brojeva na srpskom
+
+// Ispravan oblik reci "bod" za broj: 1 bod, 2 boda, 5 bodova, 21 bod...
+function pointsWordSr(n) {
+    const lastDigit = n % 10;
+    const lastTwo = n % 100;
+    if (lastDigit === 1 && lastTwo !== 11) return "bod";
+    if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) return "boda";
+    return "bodova";
+}
+
+function bodovaSr(n) {
+    return n + " " + pointsWordSr(n);
+}
+
+// 1 dostignuce, 2 dostignuca, 5 dostignuca, 21 dostignuce...
+function achievementsWordSr(n) {
+    return n % 10 === 1 && n % 100 !== 11 ? "dostignuće" : "dostignuća";
+}
+
+// Mnozilac nivoa: 1.2 -> "×1,2"
+function formatMultiplierSr(value) {
+    return "×" + value.toLocaleString("sr-Latn-RS", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}

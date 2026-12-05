@@ -1,0 +1,11 @@
+# Isti kraj reda (LF) u repozitorijumu, bez obzira na to ko na kom sistemu radi
+* text=auto
+
+# Windows skripte moraju da imaju CRLF, a mvnw LF (vidi i backend/.gitattributes)
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.jar binary

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Domaćin · Prijava</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="cilim cilim-wide" aria-hidden="true"></div>
+
+<header class="site-header">
+    <a href="index.html" class="logo">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20l6-11 4 6 3-4 5 9z"></path>
+            <circle cx="17" cy="5" r="2"></circle>
+        </svg>
+        Domaćin
+    </a>
+    <p class="header-note">Nemaš profil? <a href="register.html">Napravi ga</a></p>
+</header>
+
+<main class="layout layout-single">
+    <section class="card">
+        <div class="cilim cilim-card" aria-hidden="true"></div>
+
+        <div class="card-body">
+            <svg class="ornament" aria-hidden="true" width="58" height="12" viewBox="0 0 58 12">
+                <path d="M0 6 L6 0 L12 6 L6 12 Z" fill="#b3372c"></path>
+                <path d="M15 6 L21 0 L27 6 L21 12 Z" fill="#1d1d1b"></path>
+                <path d="M18 6 L21 3 L24 6 L21 9 Z" fill="#e8c35a"></path>
+                <path d="M30 6 L36 0 L42 6 L36 12 Z" fill="#b3372c"></path>
+                <path d="M46 6 L52 0 L58 6 L52 12 Z" fill="#e8c35a"></path>
+            </svg>
+            <h2>Prijavi se</h2>
+            <p class="card-subtitle">Dobro nam došli nazad.</p>
+
+            <div id="form-alert" class="alert" role="alert" hidden></div>
+
+            <form id="login-form" novalidate>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" autocomplete="email" maxlength="100"
+                           aria-describedby="email-error">
+                    <p class="field-error" id="email-error"></p>
+                </div>
+
+                <div class="field">
+                    <label for="password">Lozinka</label>
+                    <div class="password-wrap">
+                        <input id="password" name="password" type="password" autocomplete="current-password"
+                               maxlength="100" aria-describedby="password-error">
+                        <button type="button" class="toggle-password" id="toggle-password"
+                                aria-controls="password" aria-pressed="false">Prikaži</button>
+                    </div>
+                    <p class="field-error" id="password-error"></p>
+                </div>
+
+                <button type="submit" class="btn" id="submit-btn">Prijavi se</button>
+            </form>
+        </div>
+    </section>
+</main>
+
+<div class="cilim cilim-wide cilim-bottom" aria-hidden="true"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

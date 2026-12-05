@@ -1,0 +1,9 @@
+# Sablon za lokalna podesavanja. Iskopiraj ga u application-local.properties (u istom folderu)
+# i upisi svoje vrednosti. application-local.properties git ignorise, pa tajne ostaju samo kod tebe.
+
+# Lozinka korisnika root u tvom lokalnom MySQL-u
+spring.datasource.password=TVOJA_MYSQL_LOZINKA
+
+# Tajni kljuc za JWT: Base64, najmanje 32 bajta. Napravi svoj, npr. u Git Bash-u:
+#   openssl rand -base64 32
+app.jwt.secret=NALEPI_OVDE_SVOJ_KLJUC

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Domaćin · Moj profil</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="cilim cilim-wide" aria-hidden="true"></div>
+
+<header class="site-header">
+    <a href="index.html" class="logo">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20l6-11 4 6 3-4 5 9z"></path>
+            <circle cx="17" cy="5" r="2"></circle>
+        </svg>
+        Domaćin
+    </a>
+
+    <div class="header-right">
+        <nav class="main-nav">
+            <a href="index.html">Početna</a>
+            <a href="index.html#mapa">Mapa</a>
+        </nav>
+
+        <div class="header-actions" id="user-actions" hidden>
+            <span class="points-pill">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.2">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"></path>
+                </svg>
+                <span id="points-text"></span>
+            </span>
+
+            <div class="avatar-menu">
+                <button type="button" class="avatar" id="avatar-btn"
+                        aria-haspopup="true" aria-expanded="false" aria-controls="user-menu"></button>
+                <div class="user-menu" id="user-menu" hidden>
+                    <div class="user-menu-name" id="menu-name"></div>
+                    <div class="user-menu-email" id="menu-email"></div>
+                    <a href="profile.html" class="user-menu-link" aria-current="page">Profil</a>
+                    <button type="button" class="user-menu-logout" id="logout-btn">Odjavi se</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="profile-page">
+    <p class="map-status" id="profile-status" role="status">Učitavam profil...</p>
+
+    <div id="profile-content" hidden>
+
+        <!-- Ko je korisnik + najvaznije brojke -->
+        <section class="profile-hero" aria-labelledby="profile-name">
+            <div class="profile-identity">
+                <span class="profile-avatar" id="profile-avatar" aria-hidden="true"></span>
+                <div class="profile-identity-text">
+                    <span class="badge">
+                        <svg aria-hidden="true" width="34" height="8" viewBox="0 0 34 8">
+                            <path d="M0 4 L4 0 L8 4 L4 8 Z" fill="#b3372c"></path>
+                            <path d="M13 4 L17 0 L21 4 L17 8 Z" fill="#1d1d1b"></path>
+                            <path d="M26 4 L30 0 L34 4 L30 8 Z" fill="#b3372c"></path>
+                        </svg>
+                        Moj profil
+                    </span>
+                    <h1 class="profile-name" id="profile-name"></h1>
+                    <p class="profile-email" id="profile-email"></p>
+                </div>
+            </div>
+
+            <div class="profile-stats">
+                <div class="profile-stat">
+                    <span class="profile-stat-value" id="stat-points"></span>
+                    <span class="profile-stat-label" id="stat-points-label"></span>
+                </div>
+                <div class="profile-stat profile-stat-cream">
+                    <span class="profile-stat-value" id="stat-level"></span>
+                    <span class="profile-stat-label" id="stat-level-label"></span>
+                </div>
+                <div class="profile-stat">
+                    <span class="profile-stat-value" id="stat-achievements"></span>
+                    <span class="profile-stat-label" id="stat-achievements-label"></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="profile-grid">
+            <!-- Licni podaci -->
+            <section class="card" aria-labelledby="personal-title">
+                <div class="cilim cilim-card" aria-hidden="true"></div>
+                <div class="card-body">
+                    <h2 class="profile-card-title" id="personal-title">Lični podaci</h2>
+                    <dl class="details profile-details">
+                        <div><dt>Ime</dt><dd id="detail-first-name"></dd></div>
+                        <div><dt>Prezime</dt><dd id="detail-last-name"></dd></div>
+                        <div><dt>Email</dt><dd id="detail-email"></dd></div>
+                        <div><dt>Broj telefona</dt><dd id="detail-phone"></dd></div>
+                        <div><dt>Domaćin</dt><dd id="detail-host"></dd></div>
+                        <div><dt>Bodovi</dt><dd id="detail-points"></dd></div>
+                    </dl>
+                </div>
+            </section>
+
+            <!-- Nivo i napredak -->
+            <section class="level-card" aria-labelledby="level-title">
+                <div class="cilim cilim-card" aria-hidden="true"></div>
+                <div class="level-card-body">
+                    <h2 class="level-kicker" id="level-title">Tvoj nivo</h2>
+
+                    <div class="level-current">
+                        <svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72">
+                            <path d="M10 34 Q10 14 36 14 Q62 14 62 34 Z" fill="#e6b866" stroke="#f6efe0" stroke-width="2"></path>
+                            <circle cx="26" cy="24" r="1.6" fill="#f6efe0"></circle>
+                            <circle cx="36" cy="20" r="1.6" fill="#f6efe0"></circle>
+                            <circle cx="46" cy="24" r="1.6" fill="#f6efe0"></circle>
+                            <path d="M8 38 Q20 34 32 38 T64 38" stroke="#6f9474" stroke-width="4" fill="none" stroke-linecap="round"></path>
+                            <rect x="9" y="40" width="54" height="10" rx="5" fill="#7a3b22" stroke="#f6efe0" stroke-width="2"></rect>
+                            <path d="M14 46 Q24 52 34 46 Q44 52 58 46" stroke="#f6efe0" stroke-width="2" fill="none"></path>
+                            <path d="M10 54 H62 Q62 62 36 62 Q10 62 10 54 Z" fill="#e6b866" stroke="#f6efe0" stroke-width="2"></path>
+                        </svg>
+                        <div>
+                            <div class="level-name" id="level-name"></div>
+                            <div class="level-multiplier" id="level-multiplier"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="progress" aria-hidden="true"><div class="progress-fill" id="level-progress"></div></div>
+                        <p class="level-progress-text" id="level-progress-text"></p>
+                    </div>
+
+                    <ol class="level-steps" id="level-steps"></ol>
+                </div>
+            </section>
+        </div>
+
+        <!-- Osvojena dostignuca -->
+        <section class="profile-achievements" aria-labelledby="achievements-title">
+            <svg class="ornament" aria-hidden="true" width="58" height="12" viewBox="0 0 58 12">
+                <path d="M0 6 L6 0 L12 6 L6 12 Z" fill="#b3372c"></path>
+                <path d="M15 6 L21 0 L27 6 L21 12 Z" fill="#1d1d1b"></path>
+                <path d="M18 6 L21 3 L24 6 L21 9 Z" fill="#e8c35a"></path>
+                <path d="M30 6 L36 0 L42 6 L36 12 Z" fill="#b3372c"></path>
+                <path d="M46 6 L52 0 L58 6 L52 12 Z" fill="#e8c35a"></path>
+            </svg>
+            <h2 class="section-title" id="achievements-title">Dostignuća</h2>
+            <p class="section-lead">Svako dostignuće te približava višem nivou, a viši nivo množi bodove.</p>
+
+            <div class="achievements-grid" id="achievements-list"></div>
+
+            <div class="reviews-empty" id="achievements-empty" hidden>
+                <span class="reviews-empty-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="9" r="6"></circle>
+                        <path d="M8.5 14L7 22l5-3 5 3-1.5-8"></path>
+                    </svg>
+                </span>
+                <div>
+                    <p class="reviews-empty-title">Još nemaš dostignuća</p>
+                    <p class="reviews-empty-text">Kad osvojiš prvo dostignuće, pojaviće se ovde.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div class="cilim cilim-wide cilim-bottom" aria-hidden="true"></div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/format.js"></script>
+<script src="js/user-menu.js"></script>
+<script src="js/profile.js"></script>
+</body>
+</html>

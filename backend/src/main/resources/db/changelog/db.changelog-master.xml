@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="001-create-users" author="domacini">
+        <sqlFile path="scripts/001-create-users.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <dropTable tableName="users"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="002-create-achievements" author="domacini">
+        <sqlFile path="scripts/002-create-achievements.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <dropTable tableName="achievements"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="003-create-user-achievements" author="domacini">
+        <sqlFile path="scripts/003-create-user-achievements.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <dropTable tableName="user_achievements"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="004-create-cities" author="domacini">
+        <sqlFile path="scripts/004-create-cities.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <dropTable tableName="cities"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="005-insert-cities" author="domacini">
+        <sqlFile path="scripts/005-insert-cities.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <sql>DELETE FROM cities;</sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

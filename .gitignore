@@ -1,0 +1,14 @@
+# Sistemski fajlovi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editori
+.idea/
+
+# Licna podesavanja Claude Code-a (deljena podesavanja u .claude/settings.json mogu u git)
+.claude/settings.local.json
+
+# Lokalne tajne, gde god da se nadju (sablon .example ide u git)
+application-local.properties
+.env
