@@ -10,6 +10,8 @@ public record UserResponse(
         String email,
         String phoneNumber,
         Boolean isHost,
-        Integer points
+        Integer points,
+        UUID hostCityId,      // grad u kom je domacin; null ako nije domacin
+        String hostCityName
 ) {
 }

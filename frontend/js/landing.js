@@ -51,6 +51,7 @@ const TEXTS = {
         ratingAria: (rating) => "Ocena " + rating + " od 5",
         hostedBy: "Domaćin: ",
         becomeHost: (city) => "Postani domaćin u gradu " + city,
+        bookTour: (city) => "Zakaži turu u gradu " + city,
         // Pretraga mesta
         searchLabel: "Pretraži mesta",
         searchPlaceholder: "Grad ili specijalitet, npr. Pirot ili kačkavalj",
@@ -62,6 +63,10 @@ const TEXTS = {
         trustTitle: "Domaćini kojima možeš verovati",
         trust2: "Prvi susret uvek na javnom mestu",
         trust3: "Anonimne ocene posle svakog susreta",
+        // Partneri (mesta za banere)
+        partnersTitle: "Partneri Domaćina",
+        partnersLead: "Lokalni proizvođači, smeštaj i kafane koje preporučuju naši domaćini.",
+        partnerSlot: "Mesto za partnera",
         hostCardTitle: "Ovde će biti tvoja priča",
         hostCardMeta: "Domaćin · tvoj grad i omiljena mesta",
         hostCardText: "Opiši šta bi pokazao gostu: kafanu, vidikovac, babinu pitu. " +
@@ -120,6 +125,7 @@ const TEXTS = {
         ratingAria: (rating) => "Rated " + rating + " out of 5",
         hostedBy: "Host: ",
         becomeHost: (city) => "Become a host in " + city,
+        bookTour: (city) => "Book a tour in " + city,
         // Place search
         searchLabel: "Search places",
         searchPlaceholder: "Town or specialty, e.g. Pirot",
@@ -131,6 +137,10 @@ const TEXTS = {
         trustTitle: "Hosts you can trust",
         trust2: "The first meeting is always in a public place",
         trust3: "Anonymous ratings after every meeting",
+        // Partners (banner slots)
+        partnersTitle: "Domaćin partners",
+        partnersLead: "Local producers, places to stay and taverns our hosts recommend.",
+        partnerSlot: "Partner space",
         hostCardTitle: "Your story goes here",
         hostCardMeta: "Host · your town and favourite places",
         hostCardText: "Describe what you'd show a guest: a tavern, a viewpoint, grandma's pie. " +

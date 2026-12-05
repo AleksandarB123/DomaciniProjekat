@@ -250,10 +250,16 @@ function renderCityCard(city) {
 
     document.getElementById("city-points").textContent = city.pointsPerTour;
 
-    // Poziv da postane domacin vidi samo gost (prijavljeni vec ima profil)
+    // Gost dobija poziv da postane vodic u ovom gradu, a prijavljeni da zakaze turu ovde
     const cta = document.getElementById("city-cta");
-    cta.hidden = !userLoaded || Boolean(currentUser);
-    cta.textContent = t("becomeHost")(city.name);
+    cta.hidden = !userLoaded;
+    if (currentUser) {
+        cta.textContent = t("bookTour")(city.name);
+        cta.href = "requests.html?city=" + encodeURIComponent(city.id);
+    } else {
+        cta.textContent = t("becomeHost")(city.name);
+        cta.href = "register.html?city=" + encodeURIComponent(city.id);
+    }
 
     renderReviews(city);
 }

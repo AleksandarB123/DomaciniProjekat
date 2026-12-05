@@ -1,5 +1,5 @@
 // Ista imena polja kao u RegisterRequest na backendu
-const FIELDS = ["firstName", "lastName", "email", "phoneNumber", "password"];
+const FIELDS = ["firstName", "lastName", "email", "phoneNumber", "password", "hostCityId"];
 
 const form = document.getElementById("register-form");
 const submitBtn = document.getElementById("submit-btn");
@@ -57,6 +57,8 @@ function readForm() {
     });
     // Lozinku saljemo tacno kako je uneta, bez skidanja razmaka
     data.password = form.elements.password.value;
+    // Bez izabranog grada korisnik nije vodic
+    data.hostCityId = data.hostCityId || null;
     return data;
 }
 
@@ -110,11 +112,40 @@ function showSuccess(user) {
     document.getElementById("success-email").textContent = user.email;
     document.getElementById("success-phone").textContent = user.phoneNumber || "—";
     document.getElementById("success-points").textContent = user.points;
+    document.getElementById("success-city").textContent = user.hostCityName || "— (možeš da izabereš na profilu)";
 
     registerView.hidden = true;
     successView.hidden = false;
     form.reset();
 }
+
+// ---------- Grad u kom je korisnik vodic ----------
+
+// Gradovi su javni (bez tokena). register.html?city=<id> (sa kartice grada na mapi) ga odmah bira.
+async function loadCities() {
+    const select = form.elements.hostCityId;
+    try {
+        const cities = await apiGet("/cities");
+        cities
+            .slice()
+            .sort((a, b) => a.name.localeCompare(b.name, "sr"))
+            .forEach((city) => {
+                const option = document.createElement("option");
+                option.value = city.id;
+                option.textContent = city.name;
+                select.append(option);
+            });
+        const wanted = new URLSearchParams(window.location.search).get("city");
+        if (wanted && cities.some((c) => c.id === wanted)) {
+            select.value = wanted;
+        }
+    } catch (error) {
+        // Bez gradova se i dalje moze registrovati; grad se bira kasnije na profilu
+        select.closest(".field").hidden = true;
+    }
+}
+
+loadCities();
 
 // ---------- Prikazi / sakrij lozinku ----------
 

@@ -2023,55 +2023,7 @@ html {
     font-weight: 700;
 }
 
-/* ---------- Pretraga domacina ---------- */
-
-#host-picker {
-    position: relative;
-}
-
-.host-results {
-    position: absolute;
-    z-index: 5;
-    top: calc(100% + 6px);
-    left: 0;
-    right: 0;
-    max-height: 280px;
-    overflow-y: auto;
-    margin: 0;
-    padding: 6px;
-    list-style: none;
-    border-radius: 14px;
-    background: #ffffff;
-    box-shadow: 0 12px 32px rgba(16, 36, 26, 0.18);
-}
-
-.host-result {
-    width: 100%;
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--ink);
-    font: inherit;
-    font-weight: 700;
-    text-align: left;
-    cursor: pointer;
-}
-
-.host-result:hover,
-.host-result:focus-visible {
-    background: var(--accent-soft);
-    outline: none;
-}
-
-.host-results-empty {
-    padding: 10px;
-    color: var(--muted);
-    font-size: 14px;
-}
+/* ---------- Vodic: avatar sa inicijalom ---------- */
 
 .host-avatar {
     width: 32px;
@@ -2085,41 +2037,6 @@ html {
     color: #ffffff;
     font-family: var(--font-display);
     font-weight: 800;
-}
-
-.host-selected {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    min-height: 48px;
-    padding: 6px 6px 6px 8px;
-    border: 2px solid var(--accent);
-    border-radius: 14px;
-    background: var(--accent-soft);
-}
-
-.host-selected-name {
-    flex: 1;
-    min-width: 0;
-    font-weight: 700;
-    color: var(--forest);
-}
-
-.host-change {
-    height: 34px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 10px;
-    background: #ffffff;
-    color: var(--accent);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.host-change:focus-visible {
-    outline: 2px solid var(--accent);
 }
 
 /* ---------- Tabovi Primljeni / Poslati ---------- */
@@ -2894,6 +2811,259 @@ html {
         width: 48px;
         height: 48px;
     }
+}
+
+/* ======================================================================
+   Vodici u gradu: izbor vodica na stranici "Zahtevi za ture"
+   ====================================================================== */
+
+.guide-field {
+    min-width: 0;
+    margin: 0 0 18px;
+    padding: 0;
+    border: 0;
+}
+
+.guide-field legend {
+    margin-bottom: 6px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.guide-list {
+    display: grid;
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.guide-list:empty {
+    display: none;
+}
+
+.requests-page label.guide-option {
+    display: flex;
+    position: relative;
+    gap: 12px;
+    align-items: center;
+    margin: 0;
+    padding: 10px 12px;
+    border: 2px solid var(--sage);
+    border-radius: 14px;
+    background: #ffffff;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.requests-page label.guide-option:hover {
+    border-color: var(--accent);
+}
+
+/* Radio dugme je skriveno; izabran vodic se vidi po okviru i pozadini */
+.guide-option input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.requests-page label.guide-option:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.requests-page label.guide-option:has(input:focus-visible) {
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.guide-option .host-avatar {
+    width: 40px;
+    height: 40px;
+}
+
+.guide-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.guide-name {
+    font-weight: 700;
+    color: var(--forest);
+}
+
+.guide-rating {
+    font-size: 13px;
+    color: var(--clay);
+}
+
+.guide-empty {
+    margin: 0;
+    padding: 14px;
+    border: 2px dashed var(--sage);
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.guide-field.has-error .guide-option {
+    border-color: var(--error);
+}
+
+/* Select van stranice zahteva (registracija, profil) izgleda kao input */
+select.form-select {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 2px solid var(--sage);
+    border-radius: 14px;
+    background: #ffffff;
+    color: var(--ink);
+    font: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+select.form-select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.field.has-error select.form-select {
+    border-color: var(--error);
+}
+
+/* ======================================================================
+   Profil: vodic u gradu
+   ====================================================================== */
+
+.host-city-form {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--sage);
+}
+
+.host-city-title {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--forest);
+}
+
+.host-city-text {
+    margin: 0 0 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.host-city-form .field {
+    margin-bottom: 0;
+}
+
+.host-city-row {
+    display: flex;
+    gap: 10px;
+}
+
+.host-city-row select {
+    flex: 1;
+    min-width: 0;
+}
+
+.host-city-form .host-city-btn {
+    width: auto;
+    flex-shrink: 0;
+    height: 48px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 18px;
+}
+
+.host-city-success {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* ======================================================================
+   Pocetna: mesta za banere partnera
+   ====================================================================== */
+
+.band-cream {
+    background: var(--cream);
+}
+
+.partners-head {
+    max-width: 620px;
+    margin-bottom: 28px;
+}
+
+.partner-grid {
+    display: grid;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+@media (min-width: 720px) {
+    .partner-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Prazno mesto: isprekidan okvir u boji ćilima, odnos strana kao baner koji ide tu */
+.partner-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    aspect-ratio: 3 / 2;
+    padding: 16px;
+    border: 2px dashed var(--clay);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--clay);
+    text-align: center;
+}
+
+.partner-slot-wide {
+    aspect-ratio: 6 / 1;
+    min-height: 110px;
+}
+
+.partner-slot-label {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.partner-slot-size {
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+/* Popunjeno mesto: slika partnera preko celog okvira */
+.partner-slot.is-filled {
+    padding: 0;
+    overflow: hidden;
+    border-style: solid;
+    border-color: var(--sand);
+}
+
+.partner-slot.is-filled img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 /* ======================================================================

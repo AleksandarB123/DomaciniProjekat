@@ -1,18 +1,19 @@
 package com.domacini.backend.controller;
 
+import com.domacini.backend.dto.HostCityRequest;
 import com.domacini.backend.dto.ProfileResponse;
 import com.domacini.backend.dto.UserResponse;
-import com.domacini.backend.dto.UserSummaryResponse;
 import com.domacini.backend.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -34,10 +35,9 @@ public class UserController {
         return userService.getProfile(UUID.fromString(jwt.getSubject()));
     }
 
-    // Pretraga drugih korisnika po imenu i prezimenu ili tacnom emailu, npr. /api/users/search?q=marko
-    @GetMapping("/search")
-    public List<UserSummaryResponse> search(@AuthenticationPrincipal Jwt jwt,
-                                            @RequestParam(name = "q", defaultValue = "") String query) {
-        return userService.search(query, UUID.fromString(jwt.getSubject()));
+    // Postani domacin (vodic) u izabranom gradu, ili promeni grad
+    @PutMapping("/me/host-city")
+    public UserResponse setHostCity(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody HostCityRequest request) {
+        return userService.setHostCity(UUID.fromString(jwt.getSubject()), request.cityId());
     }
 }

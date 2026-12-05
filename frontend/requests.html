@@ -69,7 +69,7 @@
                 Ture
             </span>
             <h1 class="section-title">Zahtevi za ture</h1>
-            <p class="section-lead">Pronađi domaćina i zamoli ga da te provede kroz svoj grad. Kad prihvati, videćeš njegov email i telefon da se dogovorite.</p>
+            <p class="section-lead">Izaberi grad, pa vodiča koji je tamo domaćin, i zamoli ga da te provede kroz svoj grad. Kad prihvati, videćeš njegov email i telefon da se dogovorite.</p>
         </div>
 
         <div class="requests-grid">
@@ -83,25 +83,7 @@
                     <p class="request-success" id="form-success" role="status" hidden></p>
 
                     <form id="request-form" novalidate>
-                        <!-- Domacin: pretraga po imenu ili tacnom emailu -->
-                        <div class="field">
-                            <label for="host-search">Domaćin</label>
-                            <div id="host-picker">
-                                <input id="host-search" type="search" autocomplete="off"
-                                       placeholder="Ime i prezime ili tačan email"
-                                       aria-describedby="hostId-hint hostId-error" aria-controls="host-results">
-                                <ul class="host-results" id="host-results" hidden></ul>
-                            </div>
-                            <div class="host-selected" id="host-selected" hidden>
-                                <span class="host-avatar" id="host-selected-avatar" aria-hidden="true"></span>
-                                <span class="host-selected-name" id="host-selected-name"></span>
-                                <button type="button" class="host-change" id="host-change">Promeni</button>
-                            </div>
-                            <input type="hidden" name="hostId" id="hostId">
-                            <p class="field-hint" id="hostId-hint">Ukucaj bar 2 slova imena, ili ceo email.</p>
-                            <p class="field-error" id="hostId-error"></p>
-                        </div>
-
+                        <!-- Prvo grad, pa vodic koji je domacin u tom gradu -->
                         <div class="field">
                             <label for="cityId">Grad</label>
                             <select id="cityId" name="cityId" aria-describedby="cityId-hint cityId-error">
@@ -110,6 +92,13 @@
                             <p class="field-hint" id="cityId-hint" aria-live="polite"></p>
                             <p class="field-error" id="cityId-error"></p>
                         </div>
+
+                        <fieldset class="field guide-field" aria-describedby="hostId-hint hostId-error">
+                            <legend>Vodič</legend>
+                            <div class="guide-list" id="guide-list"></div>
+                            <p class="field-hint" id="hostId-hint" aria-live="polite">Prvo izaberi grad, pa ćeš videti njegove vodiče.</p>
+                            <p class="field-error" id="hostId-error"></p>
+                        </fieldset>
 
                         <div class="row">
                             <div class="field">
