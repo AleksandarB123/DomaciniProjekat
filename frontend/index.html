@@ -252,14 +252,15 @@
                                     <span class="city-stat-label" data-i18n="perTour">bodova po turi</span>
                                 </div>
                                 <div class="city-stat">
-                                    <span class="stars" aria-hidden="true">
+                                    <span class="stars" id="city-stars" aria-hidden="true">
                                         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"></path></svg>
                                         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"></path></svg>
                                         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"></path></svg>
                                         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"></path></svg>
                                         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"></path></svg>
                                     </span>
-                                    <span class="city-stat-label" data-i18n="noRatings">Još nema ocena</span>
+                                    <!-- Tekst puni map.js: prosecna ocena i broj utisaka, ili "Jos nema ocena" -->
+                                    <span class="city-stat-label" id="city-rating-label"></span>
                                 </div>
                             </div>
 
@@ -267,8 +268,16 @@
                         </div>
                     </article>
 
-                    <!-- Recenzije jos ne postoje u backendu -->
-                    <div class="reviews-empty">
+                    <!-- Utisci gostiju za izabrani grad (map.js, GET /api/cities/{id}/reviews) -->
+                    <section class="city-reviews" id="city-reviews" aria-labelledby="city-reviews-title" hidden>
+                        <h3 class="city-reviews-title" id="city-reviews-title" data-i18n="reviewsTitle">Utisci gostiju</h3>
+                        <ul class="review-list" id="review-list"></ul>
+                    </section>
+
+                    <p class="map-status" id="reviews-status" role="status" hidden></p>
+
+                    <!-- Kad grad jos nema nijedan utisak -->
+                    <div class="reviews-empty" id="reviews-empty" hidden>
                         <span class="reviews-empty-icon" aria-hidden="true">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
