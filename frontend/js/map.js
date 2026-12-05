@@ -16,10 +16,6 @@ const CATEGORY_CLASS = {
     UNDISCOVERED: "undiscovered"
 };
 
-function formatNumber(n) {
-    return new Intl.NumberFormat(lang === "sr" ? "sr-Latn-RS" : "en-US").format(n);
-}
-
 function selectedCity() {
     return cities.find((city) => city.id === selectedCityId);
 }
@@ -253,16 +249,6 @@ function renderCityCard(city) {
     badge.className = "category-badge category-" + CATEGORY_CLASS[city.category];
 
     document.getElementById("city-points").textContent = city.pointsPerTour;
-
-    // RZS red: broj podebljan, ili objasnjenje ako RZS ne prati mesto
-    const rzs = document.getElementById("city-rzs");
-    if (city.domesticTourists != null) {
-        const strong = document.createElement("strong");
-        strong.textContent = formatNumber(city.domesticTourists);
-        rzs.replaceChildren(document.createTextNode(t("rzsLabel")), strong);
-    } else {
-        rzs.textContent = t("rzsMissing");
-    }
 
     // Poziv da postane domacin vidi samo gost (prijavljeni vec ima profil)
     const cta = document.getElementById("city-cta");

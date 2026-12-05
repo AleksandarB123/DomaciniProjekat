@@ -2780,3 +2780,118 @@ html {
 .review-host strong {
     color: var(--forest);
 }
+
+/* ======================================================================
+   Zahtevi za ture: bodovi (cena ture, placeno / dobijeno)
+   ====================================================================== */
+
+.request-points {
+    margin: 12px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.request-points.is-earned,
+.request-points.is-paid {
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-weight: 700;
+}
+
+.request-points.is-earned {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.request-points.is-paid {
+    background: var(--cream);
+    color: var(--clay);
+}
+
+.status-completed {
+    background: var(--accent);
+    color: #ffffff;
+}
+
+.field-hint.is-warning {
+    color: var(--error-ink);
+    font-weight: 700;
+}
+
+/* ======================================================================
+   Profil: slike nivoa (img/levels/*.svg)
+   ====================================================================== */
+
+.level-icon {
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+}
+
+/* Red sa svim nivoima: krug sa jelom i rednim brojem, naziv, uslov i mnozilac */
+.level-card .level-step {
+    align-items: center;
+    gap: 4px;
+    padding: 12px 4px 10px;
+}
+
+.level-step-picture {
+    position: relative;
+    display: block;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 4px;
+}
+
+.level-step-picture img {
+    display: block;
+    width: 64px;
+    height: 64px;
+}
+
+.level-step-number {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--forest);
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--forest);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* Nivoi do kojih jos nisi stigao su malo bledji */
+.level-card .level-step:not(.is-done):not(.is-current) .level-step-picture img {
+    opacity: 0.55;
+}
+
+.level-step-name {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.level-step-requirement {
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.85;
+}
+
+.level-step-multiplier {
+    font-size: 12px;
+}
+
+@media (max-width: 420px) {
+    .level-step-picture,
+    .level-step-picture img {
+        width: 48px;
+        height: 48px;
+    }
+}

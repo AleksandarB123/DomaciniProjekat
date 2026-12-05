@@ -70,4 +70,18 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="010-add-tour-points" author="domacini">
+        <sqlFile path="scripts/010-add-tour-points.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <sql>ALTER TABLE tour_requests DROP COLUMN guest_points, DROP COLUMN host_points, DROP COLUMN completed_at;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="011-insert-demo-reviews-more" author="domacini" context="demo">
+        <sqlFile path="scripts/011-insert-demo-reviews-more.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <sql>DELETE FROM reviews WHERE city_id IN (SELECT id FROM cities WHERE name IN ('Golubac', 'Zaječar', 'Knjaževac', 'Novi Pazar'));</sql>
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

@@ -7,6 +7,14 @@ const LEVEL_NAMES = {
     PRASE_NA_RAZNJU: "Prase na ražnju"
 };
 
+// Slike nivoa, kao u dizajnu (krug sa jelom); trenutni nivo i red sa svim nivoima
+const LEVEL_IMAGES = {
+    BUREK: "img/levels/burek.svg",
+    PLJESKAVICA: "img/levels/pljeskavica.svg",
+    SARMA: "img/levels/sarma.svg",
+    PRASE_NA_RAZNJU: "img/levels/prase.svg"
+};
+
 const statusEl = document.getElementById("profile-status");
 const contentEl = document.getElementById("profile-content");
 
@@ -60,6 +68,7 @@ function renderLevel(profile) {
     const { level, nextLevel, levels, achievementCount } = profile;
 
     setText("level-name", LEVEL_NAMES[level.code]);
+    document.getElementById("level-icon").src = LEVEL_IMAGES[level.code];
     setText("level-multiplier", "Množilac bodova " + formatMultiplierSr(level.pointsMultiplier));
 
     // Kao u dizajnu: traka pokazuje koliko dostignuca imas od broja potrebnog za sledeci nivo
@@ -88,12 +97,35 @@ function renderLevel(profile) {
             li.setAttribute("aria-current", "step");
         }
 
+        // Slika u krugu sa rednim brojem, pa naziv i uslov (kao u dizajnu)
+        const picture = document.createElement("span");
+        picture.className = "level-step-picture";
+        const img = document.createElement("img");
+        img.src = LEVEL_IMAGES[l.code];
+        img.alt = "";
+        img.width = 64;
+        img.height = 64;
+        const number = document.createElement("span");
+        number.className = "level-step-number";
+        number.setAttribute("aria-hidden", "true");
+        number.textContent = index + 1;
+        picture.append(img, number);
+
         const name = document.createElement("span");
+        name.className = "level-step-name";
         name.textContent = LEVEL_NAMES[l.code];
+
+        const requirement = document.createElement("span");
+        requirement.className = "level-step-requirement";
+        requirement.textContent = l.requiredAchievements === 0
+            ? "na početku"
+            : l.requiredAchievements + " " + achievementsWordSr(l.requiredAchievements);
+
         const multiplier = document.createElement("span");
+        multiplier.className = "level-step-multiplier";
         multiplier.textContent = formatMultiplierSr(l.pointsMultiplier);
 
-        li.append(name, multiplier);
+        li.append(picture, name, requirement, multiplier);
         steps.append(li);
     });
 }

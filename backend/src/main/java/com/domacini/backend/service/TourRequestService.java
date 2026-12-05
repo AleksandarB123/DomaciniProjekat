@@ -3,9 +3,11 @@ package com.domacini.backend.service;
 import com.domacini.backend.dto.CreateTourRequestRequest;
 import com.domacini.backend.dto.TourRequestResponse;
 import com.domacini.backend.entity.City;
+import com.domacini.backend.entity.CityCategory;
 import com.domacini.backend.entity.TourRequest;
 import com.domacini.backend.entity.TourRequestStatus;
 import com.domacini.backend.entity.User;
+import com.domacini.backend.entity.UserLevel;
 import com.domacini.backend.exception.ConflictException;
 import com.domacini.backend.exception.ForbiddenActionException;
 import com.domacini.backend.exception.InvalidFieldException;
@@ -19,11 +21,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-// Zahtevi za turu: gost salje, domacin prihvata ili odbija, gost moze da otkaze
+// Zahtevi za turu: gost salje, domacin prihvata ili odbija, gost moze da otkaze,
+// a posle odrzane ture gost potvrdjuje da je zavrsena i tada se prenose bodovi
 @Service
 @RequiredArgsConstructor
 public class TourRequestService {
@@ -49,6 +53,9 @@ public class TourRequestService {
                 guestId, host.getId(), request.tourDate(), TourRequestStatus.PENDING)) {
             throw new ConflictException("Već si poslao zahtev ovom domaćinu za taj datum i čekaš odgovor");
         }
+
+        // Bodovi se skidaju tek kad se tura zavrsi, ali gost vec sada mora da ih ima dovoljno
+        requireEnoughPoints(guest, city);
 
         String message = request.message() == null || request.message().isBlank()
                 ? null
@@ -102,6 +109,70 @@ public class TourRequestService {
         }
         requireStatus(request, TourRequestStatus.PENDING, TourRequestStatus.ACCEPTED);
         return changeStatus(request, TourRequestStatus.CANCELLED);
+    }
+
+    // Gost potvrdjuje da je tura odrzana i bila dobra. Tada se prenose bodovi:
+    // gostu se skida cena mesta, a domacin dobija cenu mesta x mnozilac svog nivoa.
+    @Transactional
+    public TourRequestResponse complete(UUID requestId, UUID userId) {
+        TourRequest request = tourRequestRepository.findByIdForUpdate(requestId)
+                .orElseThrow(() -> new NotFoundException("Zahtev ne postoji"));
+        if (!request.getGuest().getId().equals(userId)) {
+            throw new ForbiddenActionException("Samo gost koji je zakazao turu može da potvrdi da je završena");
+        }
+        if (request.getStatus() == TourRequestStatus.PENDING) {
+            throw new ConflictException("Domaćin još nije prihvatio ovaj zahtev");
+        }
+        if (request.getStatus() == TourRequestStatus.COMPLETED) {
+            throw new ConflictException("Ova tura je već završena i bodovi su preneti");
+        }
+        requireStatus(request, TourRequestStatus.ACCEPTED);
+        if (request.getTourDate().isAfter(LocalDate.now())) {
+            throw new ConflictException("Tura je zakazana za " + request.getTourDate()
+                    + ". Možeš da je potvrdiš tek tog dana ili posle.");
+        }
+
+        // Oba korisnika se zakljucavaju (uvek istim redom, da dve istovremene ture ne cekaju jedna drugu)
+        UUID guestId = request.getGuest().getId();
+        UUID hostId = request.getHost().getId();
+        boolean guestFirst = guestId.compareTo(hostId) < 0;
+        User first = lockUser(guestFirst ? guestId : hostId);
+        User second = lockUser(guestFirst ? hostId : guestId);
+        User guest = guestFirst ? first : second;
+        User host = guestFirst ? second : first;
+
+        City city = request.getCity();
+        requireEnoughPoints(guest, city);
+
+        int guestPoints = pointsPerTour(city);
+        UserLevel hostLevel = UserLevel.fromAchievementCount(host.getAchievements().size());
+        int hostPoints = (int) Math.round(guestPoints * hostLevel.getPointsMultiplier());
+
+        guest.setPoints(guest.getPoints() - guestPoints);
+        host.setPoints(host.getPoints() + hostPoints);
+
+        request.setStatus(TourRequestStatus.COMPLETED);
+        request.setCompletedAt(LocalDateTime.now());
+        request.setGuestPoints(guestPoints);
+        request.setHostPoints(hostPoints);
+        return tourRequestMapper.toResponse(request);
+    }
+
+    private User lockUser(UUID id) {
+        return userRepository.findByIdForUpdate(id).orElseThrow(UserNotFoundException::new);
+    }
+
+    private int pointsPerTour(City city) {
+        return CityCategory.fromDomesticTourists(city.getDomesticTourists()).getPointsPerTour();
+    }
+
+    private void requireEnoughPoints(User guest, City city) {
+        int price = pointsPerTour(city);
+        if (guest.getPoints() < price) {
+            throw new ConflictException("Nemaš dovoljno bodova za turu u gradu " + city.getName()
+                    + ": tura košta " + price + ", a imaš " + guest.getPoints()
+                    + ". Bodove skupljaš kad ti ugostiš nekoga.");
+        }
     }
 
     private TourRequest findById(UUID requestId) {

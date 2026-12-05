@@ -62,6 +62,12 @@ public class TourRequestController {
         return tourRequestService.cancel(id, userId(jwt));
     }
 
+    // Gost potvrdjuje da je tura zavrsena: gostu se skidaju bodovi, domacinu se dodaju
+    @PostMapping("/{id}/complete")
+    public TourRequestResponse complete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return tourRequestService.complete(id, userId(jwt));
+    }
+
     private UUID userId(Jwt jwt) {
         return UUID.fromString(jwt.getSubject());
     }

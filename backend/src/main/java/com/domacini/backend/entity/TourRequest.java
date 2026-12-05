@@ -70,4 +70,15 @@ public class TourRequest {
     // Kada je domacin prihvatio/odbio, odnosno gost otkazao
     @Column(name = "responded_at")
     private LocalDateTime respondedAt;
+
+    // Popunjava se kad gost potvrdi da je tura zavrsena (status COMPLETED)
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+
+    // Koliko je gost platio i koliko je domacin dobio za ovu turu
+    @Column(name = "guest_points")
+    private Integer guestPoints;
+
+    @Column(name = "host_points")
+    private Integer hostPoints;
 }

@@ -8,7 +8,8 @@ const STATUS_LABELS = {
     PENDING: "Čeka odgovor",
     ACCEPTED: "Prihvaćen",
     REJECTED: "Odbijen",
-    CANCELLED: "Otkazan"
+    CANCELLED: "Otkazan",
+    COMPLETED: "Završena"
 };
 
 const statusEl = document.getElementById("page-status");
@@ -308,8 +309,10 @@ function renderRequestCard(request, asReceived) {
         card.append(message);
     }
 
-    // Kontakt druge strane stize sa backenda tek kad je zahtev prihvacen
-    if (request.status === "ACCEPTED" && (other.email || other.phoneNumber)) {
+    card.append(renderPoints(request, asReceived));
+
+    // Kontakt druge strane stize sa backenda tek kad je zahtev prihvacen (i posle zavrsene ture)
+    if ((request.status === "ACCEPTED" || request.status === "COMPLETED") && (other.email || other.phoneNumber)) {
         const contact = document.createElement("dl");
         contact.className = "request-contact";
         [["Email", other.email], ["Telefon", other.phoneNumber]].forEach(([label, value]) => {
@@ -334,6 +337,16 @@ function renderRequestCard(request, asReceived) {
             actionButton("Odbij", "is-secondary", (btn) => respond(request, "reject", btn))
         );
     }
+    // Gost potvrdjuje zavrsenu turu tek kad dodje njen datum; tada se prenose bodovi
+    if (!asReceived && request.status === "ACCEPTED" && request.tourDate <= todayIso()) {
+        actions.append(actionButton("Tura je završena", "is-primary", (btn) => {
+            const hostName = personName(request.host);
+            if (window.confirm("Potvrđuješ da je tura sa domaćinom " + hostName + " održana i da je bila dobra?\n\n" +
+                    "Skinućemo ti " + bodovaSr(request.pointsPerTour) + ", a " + hostName + " dobija bodove za turu.")) {
+                respond(request, "complete", btn);
+            }
+        }));
+    }
     if (!asReceived && (request.status === "PENDING" || request.status === "ACCEPTED")) {
         actions.append(actionButton("Otkaži zahtev", "is-secondary", (btn) => {
             if (window.confirm("Da li sigurno želiš da otkažeš ovaj zahtev?")) {
@@ -346,6 +359,31 @@ function renderRequestCard(request, asReceived) {
     }
 
     return card;
+}
+
+// Red sa bodovima: cena ture dok se ne zavrsi, a posle koliko je ko platio ili dobio
+function renderPoints(request, asReceived) {
+    const p = document.createElement("p");
+    p.className = "request-points";
+
+    if (request.status === "COMPLETED") {
+        p.classList.add(asReceived ? "is-earned" : "is-paid");
+        p.textContent = asReceived
+            ? "Tura je završena: dobio si " + bodovaSr(request.hostPoints) + "."
+            : "Tura je završena: platio si " + bodovaSr(request.guestPoints) + ".";
+    } else if (request.status === "PENDING" || request.status === "ACCEPTED") {
+        const price = "Cena ture: " + bodovaSr(request.pointsPerTour) + ".";
+        if (asReceived) {
+            p.textContent = price + " Bodove dobijaš kad gost potvrdi da je tura završena.";
+        } else if (request.status === "ACCEPTED" && request.tourDate > todayIso()) {
+            p.textContent = price + " Kad tura prođe, ovde potvrdi da je završena; tada se bodovi prenose.";
+        } else {
+            p.textContent = price + " Skidaju se tek kad potvrdiš da je tura završena.";
+        }
+    } else {
+        p.textContent = "Bodovi nisu preneti.";
+    }
+    return p;
 }
 
 function renderList(listId, emptyId, requests, asReceived) {
@@ -376,6 +414,10 @@ async function respond(request, action, button) {
         const updated = await apiPost("/tour-requests/" + request.id + "/" + action, undefined, token);
         replaceRequest(updated);
         renderLists();
+        // Posle zavrsene ture bodovi su se promenili
+        if (action === "complete") {
+            await refreshUser();
+        }
     } catch (error) {
         if (handleAuthError(error)) return;
         listAlert.textContent = error.message;
@@ -424,15 +466,56 @@ async function loadRequests() {
     renderLists();
 }
 
+let currentUser = null;
+let cityList = [];
+
+// Bodovi u zaglavlju i podsetnik o ceni u formi
+function showUser(user) {
+    currentUser = user;
+    document.getElementById("points-text").textContent = bodovaSr(user.points);
+    updateCityHint();
+}
+
+async function refreshUser() {
+    try {
+        showUser(await apiGet("/users/me", token));
+    } catch (error) {
+        // Bodovi u zaglavlju ce se osveziti pri sledecem ucitavanju stranice
+    }
+}
+
 function fillCities(cities) {
+    cityList = cities;
     const select = form.elements.cityId;
     cities.forEach((city) => {
         const option = document.createElement("option");
         option.value = city.id;
-        option.textContent = city.name;
+        option.textContent = city.name + " · " + bodovaSr(city.pointsPerTour);
         select.append(option);
     });
 }
+
+// Ispod izbora grada: koliko tura kosta i da li gost ima dovoljno bodova
+function updateCityHint() {
+    const hint = document.getElementById("cityId-hint");
+    const city = cityList.find((c) => c.id === form.elements.cityId.value);
+    hint.classList.remove("is-warning");
+    if (!city || !currentUser) {
+        hint.textContent = "Bodovi se skidaju tek kad potvrdiš da je tura završena.";
+        return;
+    }
+    const price = city.pointsPerTour;
+    if (currentUser.points < price) {
+        hint.textContent = "Tura u gradu " + city.name + " košta " + bodovaSr(price) + ", a ti imaš " +
+            bodovaSr(currentUser.points) + ". Bodove skupljaš kad ti ugostiš nekoga.";
+        hint.classList.add("is-warning");
+    } else {
+        hint.textContent = "Tura u gradu " + city.name + " košta " + bodovaSr(price) + ". Ti imaš " +
+            bodovaSr(currentUser.points) + "; skidaju se tek kad potvrdiš da je tura završena.";
+    }
+}
+
+form.elements.cityId.addEventListener("change", updateCityHint);
 
 async function init() {
     token = getToken();
@@ -451,11 +534,11 @@ async function init() {
             loadRequests()
         ]);
 
-        document.getElementById("points-text").textContent = bodovaSr(user.points);
         fillUserMenu(user, "Moj profil");
         document.getElementById("user-actions").hidden = false;
 
         fillCities(cities);
+        showUser(user);
         statusEl.hidden = true;
         contentEl.hidden = false;
 

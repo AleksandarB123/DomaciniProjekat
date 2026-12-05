@@ -39,8 +39,6 @@ const TEXTS = {
         tryPrefix: "Probaj: ",
         perTour: "bodova po turi",
         noRatings: "Još nema ocena",
-        rzsLabel: "Domaćih turista godišnje (RZS): ",
-        rzsMissing: "RZS ne prati ovo mesto posebno, pa se računa kao neotkriveno.",
         noReviewsTitle: "Još nema utisaka",
         noReviewsText: "Kad gosti obiđu ovaj grad sa domaćinom, ovde će se pojaviti njihove ocene i utisci.",
         // Utisci gostiju na kartici grada
@@ -62,7 +60,6 @@ const TEXTS = {
         searchEmpty: "Nijedno mesto ne odgovara pretrazi. Probaj drugi naziv ili izaberi „Sva mesta“.",
         // Domacini kojima mozes verovati
         trustTitle: "Domaćini kojima možeš verovati",
-        trust1: "Proverena lična karta svakog domaćina",
         trust2: "Prvi susret uvek na javnom mestu",
         trust3: "Anonimne ocene posle svakog susreta",
         hostCardTitle: "Ovde će biti tvoja priča",
@@ -112,8 +109,6 @@ const TEXTS = {
         tryPrefix: "Try: ",
         perTour: "points per tour",
         noRatings: "No ratings yet",
-        rzsLabel: "Domestic tourists per year (RZS): ",
-        rzsMissing: "RZS doesn't track this place separately, so it counts as undiscovered.",
         noReviewsTitle: "No impressions yet",
         noReviewsText: "When guests explore this town with a host, their ratings and impressions will appear here.",
         // Guest impressions on the city card
@@ -134,7 +129,6 @@ const TEXTS = {
         searchEmpty: "No place matches your search. Try another name or choose “All places”.",
         // Hosts you can trust
         trustTitle: "Hosts you can trust",
-        trust1: "Every host's ID card is verified",
         trust2: "The first meeting is always in a public place",
         trust3: "Anonymous ratings after every meeting",
         hostCardTitle: "Your story goes here",

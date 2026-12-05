@@ -51,7 +51,8 @@ public class User {
     @Column(name = "phone_number", length = 20)
     private String phoneNumber;
 
-    // Menja se samo kroz PointService, zajedno sa redom u point_transactions
+    // Menja se kad gost potvrdi zavrsenu turu (TourRequestService.complete):
+    // gostu se skida cena mesta, domacinu se dodaje cena mesta x mnozilac nivoa
     @Builder.Default
     @Column(name = "points_balance", nullable = false)
     private Integer points = 0;
