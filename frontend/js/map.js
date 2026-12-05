@@ -268,6 +268,131 @@ function renderCityCard(city) {
     const cta = document.getElementById("city-cta");
     cta.hidden = !userLoaded || Boolean(currentUser);
     cta.textContent = t("becomeHost")(city.name);
+
+    renderReviews(city);
+}
+
+// ---------- Utisci gostiju ----------
+
+// cityId -> { state: "loading" | "ready" | "error", data }; svaki grad se ucitava samo jednom
+const reviewsCache = new Map();
+
+const STAR_PATH = "M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z";
+
+async function loadReviews(cityId) {
+    reviewsCache.set(cityId, { state: "loading" });
+    try {
+        const data = await apiGet("/cities/" + cityId + "/reviews");
+        reviewsCache.set(cityId, { state: "ready", data });
+    } catch (error) {
+        reviewsCache.set(cityId, { state: "error" });
+    }
+    // Korisnik je mozda u medjuvremenu izabrao drugi grad
+    if (cityId === selectedCityId) {
+        renderMap();
+    }
+}
+
+// Pet zvezdica, popunjeno onoliko koliko je ocena (zaokruzeno)
+function buildStars(rating, className) {
+    const stars = document.createElement("span");
+    stars.className = className;
+    stars.setAttribute("role", "img");
+    stars.setAttribute("aria-label", t("ratingAria")(rating));
+    const filled = Math.round(rating);
+    for (let i = 0; i < 5; i++) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("width", "16");
+        svg.setAttribute("height", "16");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        if (i < filled) {
+            svg.classList.add("is-filled");
+        }
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", STAR_PATH);
+        svg.append(path);
+        stars.append(svg);
+    }
+    return stars;
+}
+
+function formatReviewDate(isoDateTime) {
+    return new Intl.DateTimeFormat(lang === "sr" ? "sr-Latn-RS" : "en-GB", { month: "long", year: "numeric" })
+        .format(new Date(isoDateTime));
+}
+
+function buildReview(review) {
+    const item = document.createElement("li");
+    item.className = "review";
+
+    const head = document.createElement("div");
+    head.className = "review-head";
+
+    // Krug sa pocetnim slovom gosta
+    const avatar = document.createElement("span");
+    avatar.className = "review-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = review.reviewer.firstName.charAt(0);
+
+    const who = document.createElement("div");
+    who.className = "review-who";
+    const name = document.createElement("span");
+    name.className = "review-name";
+    name.textContent = review.reviewer.firstName + " " + review.reviewer.lastName;
+    const date = document.createElement("span");
+    date.className = "review-date";
+    date.textContent = formatReviewDate(review.createdAt);
+    who.append(name, date);
+
+    head.append(avatar, who, buildStars(review.rating, "review-stars"));
+
+    const comment = document.createElement("p");
+    comment.className = "review-comment";
+    comment.textContent = review.comment || "";
+
+    const host = document.createElement("p");
+    host.className = "review-host";
+    const hostName = document.createElement("strong");
+    hostName.textContent = review.host.firstName + " " + review.host.lastName;
+    host.append(document.createTextNode(t("hostedBy")), hostName);
+
+    item.append(head);
+    if (review.comment) {
+        item.append(comment);
+    }
+    item.append(host);
+    return item;
+}
+
+function renderReviews(city) {
+    const cached = reviewsCache.get(city.id);
+    if (!cached) {
+        loadReviews(city.id);
+    }
+
+    const state = cached ? cached.state : "loading";
+    const data = state === "ready" ? cached.data : null;
+    const hasReviews = Boolean(data && data.reviewCount > 0);
+
+    // Zvezdice i ocena na tamnoj kartici
+    const average = hasReviews ? data.averageRating : 0;
+    document.querySelectorAll("#city-stars svg").forEach((svg, i) => {
+        svg.classList.toggle("is-filled", i < Math.round(average));
+    });
+    document.getElementById("city-rating-label").textContent = hasReviews
+        ? t("ratingSummary")(data.averageRating, data.reviewCount)
+        : t("noRatings");
+
+    // Lista utisaka, poruka dok se ucitava (ili greska), ili prazno stanje
+    const status = document.getElementById("reviews-status");
+    status.hidden = state === "ready";
+    status.classList.toggle("is-error", state === "error");
+    status.textContent = state === "loading" ? t("reviewsLoading") : state === "error" ? t("reviewsError") : "";
+
+    document.getElementById("reviews-empty").hidden = !(state === "ready" && !hasReviews);
+    document.getElementById("city-reviews").hidden = !hasReviews;
+    document.getElementById("review-list").replaceChildren(...(hasReviews ? data.reviews.map(buildReview) : []));
 }
 
 // ---------- Ceo prikaz ----------

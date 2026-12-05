@@ -43,6 +43,15 @@ const TEXTS = {
         rzsMissing: "RZS ne prati ovo mesto posebno, pa se računa kao neotkriveno.",
         noReviewsTitle: "Još nema utisaka",
         noReviewsText: "Kad gosti obiđu ovaj grad sa domaćinom, ovde će se pojaviti njihove ocene i utisci.",
+        // Utisci gostiju na kartici grada
+        reviewsTitle: "Utisci gostiju",
+        reviewsLoading: "Učitavam utiske...",
+        reviewsError: "Utisci trenutno nisu dostupni.",
+        ratingSummary: (average, count) => average.toLocaleString("sr-Latn-RS", { minimumFractionDigits: 1 }) +
+            " · " + count + " " + (count % 10 === 1 && count % 100 !== 11 ? "utisak"
+                : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "utiska" : "utisaka"),
+        ratingAria: (rating) => "Ocena " + rating + " od 5",
+        hostedBy: "Domaćin: ",
         becomeHost: (city) => "Postani domaćin u gradu " + city,
         // Pretraga mesta
         searchLabel: "Pretraži mesta",
@@ -107,6 +116,14 @@ const TEXTS = {
         rzsMissing: "RZS doesn't track this place separately, so it counts as undiscovered.",
         noReviewsTitle: "No impressions yet",
         noReviewsText: "When guests explore this town with a host, their ratings and impressions will appear here.",
+        // Guest impressions on the city card
+        reviewsTitle: "Guest impressions",
+        reviewsLoading: "Loading impressions...",
+        reviewsError: "Impressions are not available right now.",
+        ratingSummary: (average, count) => average.toLocaleString("en-US", { minimumFractionDigits: 1 }) +
+            " · " + count + (count === 1 ? " review" : " reviews"),
+        ratingAria: (rating) => "Rated " + rating + " out of 5",
+        hostedBy: "Host: ",
         becomeHost: (city) => "Become a host in " + city,
         // Place search
         searchLabel: "Search places",

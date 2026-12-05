@@ -47,4 +47,27 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="007-create-reviews" author="domacini">
+        <sqlFile path="scripts/007-create-reviews.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <dropTable tableName="reviews"/>
+        </rollback>
+    </changeSet>
+
+    <!-- DEMO podaci (testni korisnici i recenzije). Bez podesavanja se izvrsavaju svuda.
+         Pre prave objave iskljuci ih sa spring.liquibase.contexts=!demo -->
+    <changeSet id="008-insert-demo-users" author="domacini" context="demo">
+        <sqlFile path="scripts/008-insert-demo-users.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <sql>DELETE FROM users WHERE email LIKE '%@lokalac.test';</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="009-insert-demo-reviews" author="domacini" context="demo">
+        <sqlFile path="scripts/009-insert-demo-reviews.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <sql>DELETE FROM reviews WHERE reviewer_id IN (SELECT id FROM users WHERE email LIKE '%@lokalac.test');</sql>
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>
