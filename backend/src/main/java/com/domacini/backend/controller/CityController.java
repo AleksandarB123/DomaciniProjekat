@@ -2,7 +2,9 @@ package com.domacini.backend.controller;
 
 import com.domacini.backend.dto.CityResponse;
 import com.domacini.backend.dto.CityReviewsResponse;
+import com.domacini.backend.dto.HostResponse;
 import com.domacini.backend.service.CityService;
+import com.domacini.backend.service.HostService;
 import com.domacini.backend.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +22,7 @@ public class CityController {
 
     private final CityService cityService;
     private final ReviewService reviewService;
+    private final HostService hostService;
 
     // Javno: mapa na pocetnoj strani radi i bez prijave
     @GetMapping
@@ -31,5 +34,11 @@ public class CityController {
     @GetMapping("/{id}/reviews")
     public CityReviewsResponse getReviews(@PathVariable UUID id) {
         return reviewService.getForCity(id);
+    }
+
+    // Javno: vodici u gradu sa ocenama, za izbor vodica pri slanju zahteva za turu
+    @GetMapping("/{id}/hosts")
+    public List<HostResponse> getHosts(@PathVariable UUID id) {
+        return hostService.getHostsInCity(id);
     }
 }

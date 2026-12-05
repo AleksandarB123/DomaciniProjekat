@@ -58,9 +58,94 @@ function renderUser(user, profile) {
     setText("detail-last-name", user.lastName);
     setText("detail-email", user.email);
     setText("detail-phone", user.phoneNumber || "—");
-    setText("detail-host", user.isHost ? "Da" : "Ne");
+    setText("detail-host", user.hostCityName || "Nisi vodič");
     setText("detail-points", bodovaSr(user.points));
+    renderHostCityForm(user);
 }
+
+// ---------- Vodic u gradu ----------
+
+const hostCityForm = document.getElementById("host-city-form");
+const hostCitySelect = document.getElementById("host-city-select");
+const hostCityBtn = document.getElementById("host-city-btn");
+const hostCityError = document.getElementById("host-city-error");
+const hostCitySuccess = document.getElementById("host-city-success");
+
+function hostCityButtonLabel(user) {
+    return user.hostCityName ? "Promeni grad" : "Postani vodič";
+}
+
+function renderHostCityForm(user) {
+    if (user.hostCityName) {
+        setText("host-city-title", "Vodiš ture u gradu " + user.hostCityName);
+        setText("host-city-text", "Gosti te biraju kad zakazuju turu u tom gradu. Ako se preseliš, promeni grad.");
+    } else {
+        setText("host-city-title", "Postani vodič");
+        setText("host-city-text", "Izaberi grad u kom možeš da provedeš goste. Bodove dobijaš kad gost potvrdi da je tura završena.");
+    }
+    hostCitySelect.value = user.hostCityId || "";
+    hostCityBtn.textContent = hostCityButtonLabel(user);
+    hostCityBtn.disabled = false;
+}
+
+function setHostCityError(message) {
+    hostCityError.textContent = message || "";
+    hostCitySelect.closest(".field").classList.toggle("has-error", Boolean(message));
+    if (message) {
+        hostCitySelect.setAttribute("aria-invalid", "true");
+    } else {
+        hostCitySelect.removeAttribute("aria-invalid");
+    }
+}
+
+function fillHostCities(cities) {
+    cities
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, "sr"))
+        .forEach((city) => {
+            const option = document.createElement("option");
+            option.value = city.id;
+            option.textContent = city.name;
+            hostCitySelect.append(option);
+        });
+}
+
+hostCitySelect.addEventListener("change", () => {
+    setHostCityError(null);
+    hostCitySuccess.hidden = true;
+});
+
+hostCityForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    setHostCityError(null);
+    hostCitySuccess.hidden = true;
+
+    if (!hostCitySelect.value) {
+        setHostCityError("Izaberi grad");
+        hostCitySelect.focus();
+        return;
+    }
+
+    const previousLabel = hostCityBtn.textContent;
+    hostCityBtn.disabled = true;
+    hostCityBtn.textContent = "Čuvam...";
+    try {
+        const user = await apiPut("/users/me/host-city", { cityId: hostCitySelect.value }, getToken());
+        setText("detail-host", user.hostCityName);
+        renderHostCityForm(user);
+        hostCitySuccess.textContent = "Sačuvano. Sada si vodič u gradu " + user.hostCityName + ".";
+        hostCitySuccess.hidden = false;
+    } catch (error) {
+        hostCityBtn.disabled = false;
+        hostCityBtn.textContent = previousLabel;
+        if (error.status === 401) {
+            clearToken();
+            goToLogin();
+            return;
+        }
+        setHostCityError((error.fieldErrors && error.fieldErrors.cityId) || error.message);
+    }
+});
 
 // ---------- Nivo i napredak ----------
 
@@ -186,7 +271,12 @@ async function loadProfile() {
     }
 
     try {
-        const profile = await apiGet("/users/me/profile", token);
+        // Gradovi su javni, pa se za njih ne salje token
+        const [profile, cities] = await Promise.all([
+            apiGet("/users/me/profile", token),
+            apiGet("/cities")
+        ]);
+        fillHostCities(cities);
         renderUser(profile.user, profile);
         renderLevel(profile);
         renderAchievements(profile.achievements);

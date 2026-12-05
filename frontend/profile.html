@@ -105,9 +105,27 @@
                         <div><dt>Prezime</dt><dd id="detail-last-name"></dd></div>
                         <div><dt>Email</dt><dd id="detail-email"></dd></div>
                         <div><dt>Broj telefona</dt><dd id="detail-phone"></dd></div>
-                        <div><dt>Domaćin</dt><dd id="detail-host"></dd></div>
+                        <div><dt>Vodič u gradu</dt><dd id="detail-host"></dd></div>
                         <div><dt>Bodovi</dt><dd id="detail-points"></dd></div>
                     </dl>
+
+                    <!-- Postani vodic u gradu, ili promeni grad (PUT /api/users/me/host-city) -->
+                    <form class="host-city-form" id="host-city-form" novalidate>
+                        <h3 class="host-city-title" id="host-city-title"></h3>
+                        <p class="host-city-text" id="host-city-text"></p>
+                        <div class="field">
+                            <label for="host-city-select">Grad</label>
+                            <div class="host-city-row">
+                                <select id="host-city-select" name="cityId" class="form-select"
+                                        aria-describedby="host-city-error">
+                                    <option value="">Izaberi grad</option>
+                                </select>
+                                <button type="submit" class="btn host-city-btn" id="host-city-btn"></button>
+                            </div>
+                            <p class="field-error" id="host-city-error"></p>
+                        </div>
+                        <p class="host-city-success" id="host-city-success" role="status" hidden></p>
+                    </form>
                 </div>
             </section>
 

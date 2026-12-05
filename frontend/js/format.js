@@ -32,3 +32,12 @@ function formatDecimalSr(value) {
 function formatMultiplierSr(value) {
     return "×" + formatDecimalSr(value);
 }
+
+// 1 utisak, 2 utiska, 5 utisaka, 21 utisak...
+function reviewsWordSr(n) {
+    const lastDigit = n % 10;
+    const lastTwo = n % 100;
+    if (lastDigit === 1 && lastTwo !== 11) return "utisak";
+    if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) return "utiska";
+    return "utisaka";
+}

@@ -123,7 +123,7 @@
                     <path d="M46 6 L52 0 L58 6 L52 12 Z" fill="#e8c35a"></path>
                 </svg>
                 <h2>Napravi profil</h2>
-                <p class="card-subtitle">Sva polja su obavezna. Traje manje od minuta.</p>
+                <p class="card-subtitle">Sva polja osim grada su obavezna. Traje manje od minuta.</p>
 
                 <div id="form-alert" class="alert" role="alert" hidden></div>
 
@@ -176,6 +176,17 @@
                         <p class="field-error" id="password-error"></p>
                     </div>
 
+                    <!-- Ko izabere grad, odmah je vodic (domacin) u tom gradu; moze i kasnije, na profilu -->
+                    <div class="field">
+                        <label for="hostCityId">Vodič u gradu <span class="label-optional">(nije obavezno)</span></label>
+                        <select id="hostCityId" name="hostCityId" class="form-select"
+                                aria-describedby="hostCityId-hint hostCityId-error">
+                            <option value="">Za sada samo putujem</option>
+                        </select>
+                        <p class="field-hint" id="hostCityId-hint">Izaberi grad u kom možeš da provedeš goste. Bodove skupljaš tek kad nekoga ugostiš.</p>
+                        <p class="field-error" id="hostCityId-error"></p>
+                    </div>
+
                     <button type="submit" class="btn" id="submit-btn">Napravi profil</button>
                 </form>
             </div>
@@ -212,6 +223,10 @@
                     <div>
                         <dt>Telefon</dt>
                         <dd id="success-phone"></dd>
+                    </div>
+                    <div>
+                        <dt>Vodič u gradu</dt>
+                        <dd id="success-city"></dd>
                     </div>
                 </dl>
 

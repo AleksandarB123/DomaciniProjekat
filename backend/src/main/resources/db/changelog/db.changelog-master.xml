@@ -84,4 +84,18 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="012-add-user-city" author="domacini">
+        <sqlFile path="scripts/012-add-user-city.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <sql>ALTER TABLE users DROP FOREIGN KEY fk_users_city, DROP COLUMN city_id;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="013-assign-demo-host-cities" author="domacini" context="demo">
+        <sqlFile path="scripts/013-assign-demo-host-cities.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <sql>UPDATE users SET city_id = NULL WHERE email LIKE '%@lokalac.test';</sql>
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

@@ -49,6 +49,12 @@ public class TourRequestService {
         City city = cityRepository.findById(request.cityId())
                 .orElseThrow(() -> new InvalidFieldException("cityId", "Izabrani grad ne postoji"));
 
+        // Vodic mora biti domacin bas u izabranom gradu
+        if (!Boolean.TRUE.equals(host.getIsHost()) || host.getCity() == null
+                || !host.getCity().getId().equals(city.getId())) {
+            throw new InvalidFieldException("hostId", "Izabrani vodič nije domaćin u ovom gradu");
+        }
+
         if (tourRequestRepository.existsByGuestIdAndHostIdAndTourDateAndStatus(
                 guestId, host.getId(), request.tourDate(), TourRequestStatus.PENDING)) {
             throw new ConflictException("Već si poslao zahtev ovom domaćinu za taj datum i čekaš odgovor");

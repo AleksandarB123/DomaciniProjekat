@@ -4,15 +4,16 @@ import com.domacini.backend.dto.EarnedAchievementResponse;
 import com.domacini.backend.dto.LevelResponse;
 import com.domacini.backend.dto.ProfileResponse;
 import com.domacini.backend.dto.UserResponse;
-import com.domacini.backend.dto.UserSummaryResponse;
+import com.domacini.backend.entity.City;
 import com.domacini.backend.entity.User;
 import com.domacini.backend.entity.UserAchievement;
 import com.domacini.backend.entity.UserLevel;
+import com.domacini.backend.exception.InvalidFieldException;
 import com.domacini.backend.exception.UserNotFoundException;
 import com.domacini.backend.mapper.UserMapper;
+import com.domacini.backend.repository.CityRepository;
 import com.domacini.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +27,7 @@ import java.util.UUID;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final CityRepository cityRepository;
     private final UserMapper userMapper;
 
     @Transactional(readOnly = true)
@@ -56,21 +58,15 @@ public class UserService {
         );
     }
 
-    // Najvise ovoliko rezultata pretrage
-    private static final int SEARCH_LIMIT = 10;
-
-    // Pretraga drugih korisnika (bez onoga ko trazi), npr. da bi im poslao zahtev za turu
-    @Transactional(readOnly = true)
-    public List<UserSummaryResponse> search(String query, UUID currentUserId) {
-        String q = query == null ? "" : query.trim().toLowerCase();
-        if (q.length() < 2) {
-            return List.of();
-        }
-        // % i _ iz unosa trazimo doslovno, a ne kao dzoker znakove u LIKE
-        String escaped = q.replace("!", "!!").replace("%", "!%").replace("_", "!_");
-        List<User> users = userRepository.search("%" + escaped + "%", q, currentUserId,
-                PageRequest.of(0, SEARCH_LIMIT));
-        return userMapper.toSummaries(users);
+    // Korisnik postaje domacin (vodic) u izabranom gradu, ili menja grad u kom vodi ture
+    @Transactional
+    public UserResponse setHostCity(UUID userId, UUID cityId) {
+        User user = findUser(userId);
+        City city = cityRepository.findById(cityId)
+                .orElseThrow(() -> new InvalidFieldException("cityId", "Izabrani grad ne postoji"));
+        user.setCity(city);
+        user.setIsHost(true);
+        return userMapper.toResponse(user);
     }
 
     private User findUser(UUID id) {

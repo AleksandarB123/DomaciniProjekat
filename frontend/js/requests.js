@@ -1,5 +1,6 @@
 // Stranica "Zahtevi za ture": gost salje zahtev domacinu, domacin ga prihvata ili odbija.
-// Backend: /api/tour-requests (POST, /sent, /received, /{id}/accept|reject|cancel) i /api/users/search
+// Backend: /api/tour-requests (POST, /sent, /received, /{id}/accept|reject|cancel|complete)
+// i /api/cities/{id}/hosts (vodici u izabranom gradu)
 
 // Ista imena polja kao u CreateTourRequestRequest na backendu
 const FIELDS = ["hostId", "cityId", "tourDate", "guestsCount", "message"];
@@ -64,7 +65,8 @@ function setFieldError(name, message) {
     document.getElementById(name + "-error").textContent = message || "";
     const field = document.getElementById(name + "-error").closest(".field");
     field.classList.toggle("has-error", Boolean(message));
-    const input = name === "hostId" ? document.getElementById("host-search") : form.elements[name];
+    // Vodic je grupa radio dugmadi, pa aria-invalid ide na listu
+    const input = name === "hostId" ? guideList : form.elements[name];
     if (message) {
         input.setAttribute("aria-invalid", "true");
     } else {
@@ -85,112 +87,109 @@ form.addEventListener("input", (event) => {
     formSuccess.hidden = true;
 });
 
-// ---------- Izbor domacina (pretraga) ----------
+// ---------- Izbor vodica: prvo grad, pa vodic iz tog grada ----------
 
-const hostSearch = document.getElementById("host-search");
-const hostResults = document.getElementById("host-results");
-const hostPicker = document.getElementById("host-picker");
-const hostSelected = document.getElementById("host-selected");
-const hostIdInput = document.getElementById("hostId");
+const guideList = document.getElementById("guide-list");
+const guideHint = document.getElementById("hostId-hint");
 
-let searchTimer = null;
-let searchSeq = 0; // da stariji odgovor ne pregazi noviji
+// cityId -> lista vodica; svaki grad se ucitava samo jednom
+const guidesCache = new Map();
+let guidesSeq = 0; // da stariji odgovor ne pregazi noviji kad se grad brzo menja
 
-function showResults(items) {
-    hostResults.replaceChildren(...items);
-    hostResults.hidden = items.length === 0;
+function selectedHostId() {
+    const checked = guideList.querySelector("input[name='hostId']:checked");
+    return checked ? checked.value : null;
 }
 
-function resultMessage(text) {
-    const li = document.createElement("li");
-    li.className = "host-results-empty";
-    li.textContent = text;
-    return li;
+function guideMessage(text) {
+    const p = document.createElement("p");
+    p.className = "guide-empty";
+    p.textContent = text;
+    guideList.replaceChildren(p);
 }
 
-function selectHost(user) {
-    hostIdInput.value = user.id;
-    document.getElementById("host-selected-avatar").textContent = user.firstName.charAt(0).toUpperCase();
-    document.getElementById("host-selected-name").textContent = user.firstName + " " + user.lastName;
-    hostPicker.hidden = true;
-    hostSelected.hidden = false;
-    showResults([]);
-    setFieldError("hostId", null);
-    formSuccess.hidden = true;
-}
-
-function clearHost() {
-    hostIdInput.value = "";
-    hostSelected.hidden = true;
-    hostPicker.hidden = false;
-    hostSearch.value = "";
-    showResults([]);
-}
-
-async function runSearch(query) {
-    const seq = ++searchSeq;
-    try {
-        const users = await apiGet("/users/search?q=" + encodeURIComponent(query), token);
-        if (seq !== searchSeq) return;
-
-        if (users.length === 0) {
-            showResults([resultMessage("Nema korisnika za „" + query + "“.")]);
-            return;
-        }
-
-        showResults(users.map((user) => {
-            const li = document.createElement("li");
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "host-result";
-
-            const avatar = document.createElement("span");
-            avatar.className = "host-avatar";
-            avatar.setAttribute("aria-hidden", "true");
-            avatar.textContent = user.firstName.charAt(0).toUpperCase();
-
-            const name = document.createElement("span");
-            name.textContent = user.firstName + " " + user.lastName;
-
-            button.append(avatar, name);
-            button.addEventListener("click", () => selectHost(user));
-            li.append(button);
-            return li;
-        }));
-    } catch (error) {
-        if (seq !== searchSeq || handleAuthError(error)) return;
-        showResults([resultMessage(error.message)]);
+function ratingText(guide) {
+    if (guide.reviewCount === 0) {
+        return "Još nema utisaka";
     }
+    return "★ " + formatDecimalSr(guide.averageRating) + " · " + guide.reviewCount + " " + reviewsWordSr(guide.reviewCount);
 }
 
-hostSearch.addEventListener("input", () => {
-    setFieldError("hostId", null);
-    clearTimeout(searchTimer);
-    const query = hostSearch.value.trim();
-    if (query.length < 2) {
-        searchSeq++;
-        showResults([]);
+function renderGuides(city, guides, preselectId) {
+    // Sebi se ne salje zahtev, pa sebe ne nudimo kao vodica
+    const others = guides.filter((g) => !currentUser || g.id !== currentUser.id);
+
+    if (others.length === 0) {
+        guideMessage(guides.length > 0
+            ? "Ti si za sada jedini vodič u gradu " + city.name + ". Izaberi neki drugi grad."
+            : "U gradu " + city.name + " još nema vodiča. Izaberi neki drugi grad.");
+        guideHint.textContent = "";
         return;
     }
-    searchTimer = setTimeout(() => runSearch(query), 300);
-});
 
-hostSearch.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-        showResults([]);
+    guideList.replaceChildren(...others.map((guide) => {
+        const option = document.createElement("label");
+        option.className = "guide-option";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "hostId";
+        radio.value = guide.id;
+        radio.checked = guide.id === preselectId;
+
+        const avatar = document.createElement("span");
+        avatar.className = "host-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = guide.firstName.charAt(0).toUpperCase();
+
+        const info = document.createElement("span");
+        info.className = "guide-info";
+        const name = document.createElement("span");
+        name.className = "guide-name";
+        name.textContent = guide.firstName + " " + guide.lastName;
+        const rating = document.createElement("span");
+        rating.className = "guide-rating";
+        rating.textContent = ratingText(guide);
+        info.append(name, rating);
+
+        option.append(radio, avatar, info);
+        return option;
+    }));
+    guideHint.textContent = others.length === 1
+        ? "U gradu " + city.name + " je jedan vodič."
+        : "Vodiči u gradu " + city.name + ", najbolje ocenjeni prvi.";
+}
+
+async function loadGuides(preselectId) {
+    const seq = ++guidesSeq;
+    const city = cityList.find((c) => c.id === form.elements.cityId.value);
+    setFieldError("hostId", null);
+
+    if (!city) {
+        guideList.replaceChildren();
+        guideHint.textContent = "Prvo izaberi grad, pa ćeš videti njegove vodiče.";
+        return;
     }
-});
 
-document.getElementById("host-change").addEventListener("click", () => {
-    clearHost();
-    hostSearch.focus();
-});
-
-// Klik van pretrage zatvara listu rezultata
-document.addEventListener("click", (event) => {
-    if (!event.target.closest("#host-picker")) {
-        showResults([]);
+    if (!guidesCache.has(city.id)) {
+        guideMessage("Učitavam vodiče...");
+        guideHint.textContent = "";
+        try {
+            // Javni endpoint, bez tokena
+            guidesCache.set(city.id, await apiGet("/cities/" + city.id + "/hosts"));
+        } catch (error) {
+            if (seq === guidesSeq) guideMessage(error.message);
+            return;
+        }
     }
+    if (seq === guidesSeq) {
+        renderGuides(city, guidesCache.get(city.id), preselectId);
+    }
+}
+
+form.elements.cityId.addEventListener("change", () => {
+    updateCityHint();
+    loadGuides(null);
 });
 
 // ---------- Slanje zahteva ----------
@@ -207,7 +206,7 @@ form.addEventListener("submit", async (event) => {
 
     const guestsValue = form.elements.guestsCount.value;
     const body = {
-        hostId: hostIdInput.value || null,
+        hostId: selectedHostId(),
         cityId: form.elements.cityId.value || null,
         tourDate: form.elements.tourDate.value || null,
         guestsCount: guestsValue === "" ? null : Number(guestsValue),
@@ -225,7 +224,7 @@ form.addEventListener("submit", async (event) => {
             created.host.lastName + ". Javićemo ti ovde kad odgovori.";
         formSuccess.hidden = false;
 
-        clearHost();
+        guideList.querySelectorAll("input[name='hostId']").forEach((radio) => { radio.checked = false; });
         form.elements.message.value = "";
     } catch (error) {
         if (handleAuthError(error)) return;
@@ -235,8 +234,10 @@ form.addEventListener("submit", async (event) => {
 
         if (error.status === 400 && invalidFields.length > 0) {
             invalidFields.forEach((name) => setFieldError(name, fieldErrors[name]));
-            const first = invalidFields[0] === "hostId" ? hostSearch : form.elements[invalidFields[0]];
-            if (!first.closest("[hidden]")) first.focus();
+            const first = invalidFields[0] === "hostId"
+                ? guideList.querySelector("input[name='hostId']")
+                : form.elements[invalidFields[0]];
+            if (first && !first.closest("[hidden]")) first.focus();
         } else {
             formAlert.textContent = error.message;
             formAlert.hidden = false;
@@ -515,7 +516,15 @@ function updateCityHint() {
     }
 }
 
-form.elements.cityId.addEventListener("change", updateCityHint);
+// requests.html?city=<id>&host=<id> (npr. sa kartice grada na mapi): grad i vodic su vec izabrani
+function applyUrlSelection() {
+    const params = new URLSearchParams(window.location.search);
+    const cityId = params.get("city");
+    if (!cityId || !cityList.some((c) => c.id === cityId)) return;
+    form.elements.cityId.value = cityId;
+    updateCityHint();
+    loadGuides(params.get("host"));
+}
 
 async function init() {
     token = getToken();
@@ -539,6 +548,7 @@ async function init() {
 
         fillCities(cities);
         showUser(user);
+        applyUrlSelection();
         statusEl.hidden = true;
         contentEl.hidden = false;
 

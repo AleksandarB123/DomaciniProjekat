@@ -52,3 +52,8 @@ function apiPost(path, body, token) {
 function apiGet(path, token) {
     return apiRequest("GET", path, { token });
 }
+
+// Izmena postojecih podataka (npr. PUT /users/me/host-city)
+function apiPut(path, body, token) {
+    return apiRequest("PUT", path, { body, token });
+}

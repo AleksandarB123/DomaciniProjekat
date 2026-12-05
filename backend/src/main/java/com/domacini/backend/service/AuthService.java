@@ -7,7 +7,9 @@ import com.domacini.backend.dto.UserResponse;
 import com.domacini.backend.entity.User;
 import com.domacini.backend.exception.EmailAlreadyExistsException;
 import com.domacini.backend.exception.InvalidCredentialsException;
+import com.domacini.backend.exception.InvalidFieldException;
 import com.domacini.backend.mapper.UserMapper;
+import com.domacini.backend.repository.CityRepository;
 import com.domacini.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final CityRepository cityRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -34,6 +37,13 @@ public class AuthService {
         User user = userMapper.toEntity(request);
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.password()));
+
+        // Izabran grad pri registraciji: korisnik je odmah domacin (vodic) u tom gradu
+        if (request.hostCityId() != null) {
+            user.setCity(cityRepository.findById(request.hostCityId())
+                    .orElseThrow(() -> new InvalidFieldException("hostCityId", "Izabrani grad ne postoji")));
+            user.setIsHost(true);
+        }
 
         User saved = userRepository.save(user);
         return userMapper.toResponse(saved);

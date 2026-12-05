@@ -1,5 +1,6 @@
 package com.domacini.backend.dto;
 
+import java.util.UUID;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -28,6 +29,9 @@ public record RegisterRequest(
 
         @NotBlank(message = "Lozinka je obavezna")
         @Size(min = 8, max = 100, message = "Lozinka mora imati izmedju 8 i 100 karaktera")
-        String password
+        String password,
+
+        // Nije obavezno: ako je izabran grad, korisnik je odmah domacin (vodic) u tom gradu
+        UUID hostCityId
 ) {
 }
